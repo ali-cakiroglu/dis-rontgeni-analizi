@@ -32,7 +32,7 @@
 \begin{frontmatter}   %% başlık, yazar, özet, anahtar kelimeler bu ortamın İÇİNDE olmalıdır
 
 %% HAFTA 5-A -- Başlık: en çok ~15 kelime; nesne + yöntem + neyin ölçüldüğü. Kısaltma ve "novel" yok.
-\title{Subject-wise Evaluation of a Simple Classifier for Abnormal Heart Sound Screening}
+\title{Pre-training on external panoramic radiographs and cross-clinic caries detection in an educational support tool}
 
 %% Yazarlar: öğrenci + danışman(lar). Adres ve e-posta kurumunuzunki olmalıdır.
 %% Dergi çift kör hakemlik istiyorsa (dergi kartınız) ad, kurum ve kendi çalışmanıza atıflar gönderim sürümünde gizlenir.
@@ -50,26 +50,38 @@
 %% YÖN: 'rose', 'improved' gibi kelimeleri sonucunuzun yönüne göre seçiniz; düşük değeri iyi olan metrikte (MAE, RMSE)
 %% sonuc_uret.py'de IYI_YON = -1 yapınız ve 'fell', 'had a lower error' gibi yazınız (fark.ort o zaman eksidir).
 \begin{abstract}
-Automated analysis of heart sounds could support screening, but reported performance depends
-on how recordings are split between training and testing. This study compares a
-single-feature rule with a logistic-regression classifier under a strictly subject-wise
-protocol. We used \sonuc{veri.kayit} recordings from \sonuc{veri.kisi} subjects of an open
-database and evaluated the rule, the classifier and one re-run published method on the same
-\sonuc{kat.n} folds. Balanced accuracy rose from \sonuc{base.ort} for the rule to \sonuc{yeni.ort}
-for the classifier; the mean paired difference was \sonuc{fark.ort} (95\% confidence interval
-\sonuc{fark.alt} to \sonuc{fark.ust}, paired sign-flip test $p \sonuc{fark.p}$). The classifier
-did not differ clearly from the published method (difference \sonuc{yfark.ort}, 95\% confidence
-interval \sonuc{yfark.alt} to \sonuc{yfark.ust}). The result holds for one database and one
-assignment of subjects to folds. A transparent classifier is therefore a reasonable
-baseline-level reference, not an improvement over published methods, under subject-wise evaluation.
+%% DMFR: en çok 250 kelime, kısaltma ve atıf yok, beş alt başlık (Hafta 1 özeti; sayılar \sonuc ile).
+\textbf{Objectives:} Caries detectors trained on panoramic radiographs from one centre lose accuracy
+in other clinics, limiting their use as student feedback tools. This study examined whether
+radiographs from other centres help when used only in an intermediate training stage.
+\textbf{Methods:} A public dataset of \sonuc{veri.kayit} annotated panoramic radiographs and its
+external validation set of \sonuc{veri.dis} radiographs from other clinics were used. A one-stage
+caries detector, initialised from a 14-class model, was trained on the training split together with
+\sonuc{veri.ek} radiographs from other public sources, then fine-tuned on the training split only; a
+separate 14-class detector supplied root canal treatment detections. Thresholds were fixed on the
+validation split and near-duplicates checked with 256-bit image hashes. Average precision at 50\%
+box overlap was reported with bootstrap 95\% confidence intervals and paired bootstrap model
+comparisons.
+\textbf{Results:} No test or external image was a near-duplicate of a training image. On external
+validation, caries average precision was \sonuc{car.dis.ap} (95\% confidence interval
+\sonuc{car.dis.alt}--\sonuc{car.dis.ust}) after both stages, \sonuc{esl.dis.baseline} for a
+single-model baseline and \sonuc{esl.dis.karisik} after the mixed stage alone. The paired gain over
+the baseline was \sonuc{esl.dis.yb.fark} (\sonuc{esl.dis.yb.alt}--\sonuc{esl.dis.yb.ust}) externally
+and \sonuc{esl.ic.yb.fark} (\sonuc{esl.ic.yb.alt} to \sonuc{esl.ic.yb.ust}) internally. Root canal
+treatment reached \sonuc{end.dis.ap} externally and \sonuc{end.ic.ap} internally.
+\textbf{Conclusions:} Using external radiographs only before final fine-tuning on the original data
+was associated with better cross-clinic caries detection without internal loss; the role of the
+intermediate stage remains to be tested.
+\textbf{Advances in knowledge:} The study separates how multi-centre radiographs enter training from
+the radiographs themselves, under leakage-checked external validation.
 \end{abstract}
 %% Dergi YAPILANDIRILMIŞ özet istiyorsa (ör. CMPB) yukarıdaki paragrafı derginin başlıklarına bölünüz:
 %% \textbf{Background and Objective:} ... \textbf{Methods:} ... \textbf{Results:} ... \textbf{Conclusions:} ...
 
 %% Highlights AYRI dosyadır (highlights.txt): 3-5 madde, her biri boşluklar dahil en çok 85 karakter, sonuç sayısı yok.
 
-\begin{keyword}   %% 1-7 anahtar kelime; başlıktaki kelimeleri tekrar etmeyen, aranabilir terimler
-heart sound \sep phonocardiogram \sep subject-wise cross-validation \sep balanced accuracy \sep screening
+\begin{keyword}   %% DMFR: 3-10 anahtar kelime
+panoramic radiography \sep dental caries \sep deep learning \sep transfer learning \sep external validation \sep dental education
 \end{keyword}
 
 \end{frontmatter}
@@ -96,29 +108,16 @@ commercial, or not-for-profit sectors.
 %% Destek varsa (ör. TÜBİTAK 2209-A) kurum adı ve proje numarası yazılır; yoksa yukarıdaki cümle kalır.
 
 \section*{Ethics statement}
-This study used only publicly available, de-identified recordings~\cite{Oliveira2022data},
-distributed under the Open Data Commons Attribution License~v1.0; no new data were collected
-from human participants, and ethical approval was therefore not required. The original data collection
-was approved by an institutional review board, and participants younger than 21 years were included with a signed
-parental consent form where appropriate, as described with the dataset~\cite{Oliveira2022data}.
-%% Bu son cümleyi yalnız veri setinin sayfası ya da tanıtım makalesi bunu yazıyorsa bırakınız (CirCor için PhysioNet sayfasının
-%% Methods ve Ethics bölümleri yazıyor, 14.11.2026'da okundu); yazmıyorsa "consent was not obtained by the authors because the
-%% data are public and de-identified" deyiniz.
-%% Lisansın ADI veri setinin kendi sayfasından okunur; kendi verinizinkini yazınız (tahmin etmeyiniz).
-%% Verinin özgün toplanışındaki etik onay ve onam, veri tanıtım makalesinde yazıyorsa ona atıf veriniz.
-%% KENDİ kaydınızı aldıysanız bu cümle YANLIŞ olur: etik kurul adı, karar numarası ve
-%% aydınlatılmış onam yazılmak zorundadır. Etik onay yoksa açık veri kullanınız.
+This study used only publicly available, de-identified panoramic radiographs~\cite{Muresanu2025data,Hamamci2023,Chen2025};
+no new data were collected from human participants, and ethical approval was therefore not required.
+%% [KONTROL] DMFR bu cümleyi Methods'ta istiyor (govde.tex Data alt bölümünde de var); veri setlerinin kendi etik
+%% onay bilgisi tanıtım makalelerinde yazıyorsa ona atıf eklenecek (Hafta 5-A).
 
 \section*{Data and code availability}
-The recordings (version~1.0.3) are available from PhysioNet~\cite{Oliveira2022data,Pollard2026}
-under the Open Data Commons Attribution License~v1.0 and are not redistributed with this paper.
-The code, the results file and the scripts that produce all reported values and figures are
-available at \url{https://github.com/kullanici/depo} (tag \texttt{v1.0}).
-%% Veri SÜRÜMÜ ve LİSANSI yazılır. Ham veri setini deponuza YÜKLEMEYİNİZ: kaynağına link verip atıflayınız;
-%% depoda yalnız kodunuz ve sonuç dosyanız durur. Kimlik taşıyan bilgi (DICOM üstverisi, yüz, ad, tarih)
-%% makaleye ve depoya girmez. Kayıt ya da sözleşme isteyen veride sözleşmenin paylaşım koşullarını okuyunuz.
-%% Makaleye görüntü koyuyorsanız lisansı yayına izin vermeli ve kaynağı altyazıda yazılmalıdır.
-%% Depo linki ve etiketi (tag) GERÇEK olmalıdır; etiket, sonuçları üreten sürümü gösterir.
+The radiographs are available from their original sources~\cite{Muresanu2025data,Hamamci2023,Chen2025} under their
+licences and are not redistributed with this paper. The code, the result files and the scripts that produce all
+reported values are available at \url{https://github.com/ali-cakiroglu/dis-rontgeni-analizi}.
+%% [KONTROL] Çift kör hakemlik: depo linki gönderim sürümünde yalnız başlık sayfasında; sonuçları üreten sürüme etiket (tag) verilecek.
 
 \section*{Declaration of generative AI and AI-assisted technologies in the manuscript preparation process}
 During the preparation of this work the authors used [TOOL NAME, version] to turn the authors'

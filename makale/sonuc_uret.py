@@ -12,11 +12,16 @@ veri_ozeti.csv: örnek değerleri (400, 100, 2000) kendi verinizinkiyle değişt
 dosyasını Overleaf'e yükleyip veri.kayit, veri.kisi, veri.fs değerlerinin sizin verinize ait olduğunu kontrol ediniz; Overleaf betik çalıştırmaz.
 CSV'yi Excel'de kaydettiyseniz ayırıcı virgül, ondalık işareti nokta olmalıdır (Türkçe Excel noktalı virgül kullanır; betik KeyError verir).
 Bu betik ek kurulum istemez (yalnız Python). Betik çalışmıyorsa hata mesajını sohbetinize yapıştırınız."""
-import csv, itertools, random, statistics as st
+import csv, itertools, json, os, random, statistics as st
 
 IYI_YON = 1   # metriğinizde YÜKSEK değer iyiyse 1 (doğruluk, Dice); DÜŞÜK değer iyiyse -1 (MAE, RMSE, hata oranı)
 
-satir = list(csv.DictReader(open('sonuclar.csv', encoding='utf-8-sig')))
+# PROJE UYARLAMASI (3 Aralık 2026): bu projede sonuçlar iki JSON dosyasından gelir (../makale_hazirlik/):
+#   bagimsiz_test.json  -> eşik (doğrulamada seçildi), K/D/F1, AP50 ve %95 GA, kopya kontrolü
+#   eslesmis_test.json  -> üç modelin AP50'si ve eşleştirilmiş önyükleme farkları
+# sonuclar.csv (kat/satır bazlı örnek düzen) varsa eski hesap da yapılır; yoksa atlanır.
+HAZIRLIK = os.path.join('..', 'makale_hazirlik')
+satir = list(csv.DictReader(open('sonuclar.csv', encoding='utf-8-sig'))) if os.path.exists('sonuclar.csv') else []
 b = [float(r['baseline']) for r in satir]          # her satır (kat ya da test kişisi) için baseline değeri
 y = [float(r['onerilen']) for r in satir]          # aynı satırda önerilen yöntemin değeri
 
@@ -47,13 +52,52 @@ def eslestirilmis(d):
             'npos': sum(1 for x in d if IYI_YON * x > 0)}   # yöntemin DAHA İYİ olduğu satır sayısı ("her katta" elle yazılmaz)
 
 
-S = {'kat.n': len(satir), 'base.ort': f3(st.mean(b)), 'base.ss': f3(st.stdev(b)),
-     'yeni.ort': f3(st.mean(y)), 'yeni.ss': f3(st.stdev(y))}
-S.update({'fark.' + k: v for k, v in eslestirilmis([yi - bi for yi, bi in zip(y, b)]).items()})
-if 'yayin' in satir[0]:                            # isteğe bağlı sütun: AYNI satırlarda yeniden koşulan yayımlanmış yöntem
-    g = [float(r['yayin']) for r in satir]
-    S.update({'yayin.ort': f3(st.mean(g)), 'yayin.ss': f3(st.stdev(g))})
-    S.update({'yfark.' + k: v for k, v in eslestirilmis([yi - gi for yi, gi in zip(y, g)]).items()})
+S = {}
+if satir:
+    S.update({'kat.n': len(satir), 'base.ort': f3(st.mean(b)), 'base.ss': f3(st.stdev(b)),
+              'yeni.ort': f3(st.mean(y)), 'yeni.ss': f3(st.stdev(y))})
+    S.update({'fark.' + k: v for k, v in eslestirilmis([yi - bi for yi, bi in zip(y, b)]).items()})
+    if 'yayin' in satir[0]:                        # isteğe bağlı sütun: AYNI satırlarda yeniden koşulan yayımlanmış yöntem
+        g = [float(r['yayin']) for r in satir]
+        S.update({'yayin.ort': f3(st.mean(g)), 'yayin.ss': f3(st.stdev(g))})
+        S.update({'yfark.' + k: v for k, v in eslestirilmis([yi - gi for yi, gi in zip(y, g)]).items()})
+
+
+def f2(v):
+    return f'{v:.2f}'
+
+
+def pdeger(p):
+    return f'= {p:.3f}' if p >= 0.001 else '< 0.001'
+
+
+bj = os.path.join(HAZIRLIK, 'bagimsiz_test.json')
+if os.path.exists(bj):
+    B = json.load(open(bj, encoding='utf-8'))
+    kk = B['kopya_kontrolu']
+    S['kopya.enkucuk'] = min(v['en_kucuk_uzaklik'] for bol in kk.values() for v in bol.values() if isinstance(v, dict))
+    S['kopya.supheli'] = sum(v['neredeyse_ayni'] for bol in kk.values() for v in bol.values() if isinstance(v, dict))
+    for kod, ad in (('CAR', 'car'), ('END', 'end')):
+        c = B['siniflar'][kod]
+        S[f'{ad}.esik'] = f2(c['esik_dogrulamada_secildi'])
+        for bol, kisa in (('test', 'ic'), ('external', 'dis')):
+            v = c[bol]
+            S.update({f'{ad}.{kisa}.ap': f3(v['AP50']), f'{ad}.{kisa}.alt': f3(v['AP50_guven_araligi_95'][0]),
+                      f'{ad}.{kisa}.ust': f3(v['AP50_guven_araligi_95'][1]), f'{ad}.{kisa}.p': f3(v['P']),
+                      f'{ad}.{kisa}.r': f3(v['R']), f'{ad}.{kisa}.f1': f3(v['F1']),
+                      f'{ad}.{kisa}.kort': f3(v['AP50_ort']), f'{ad}.{kisa}.kss': f3(v['AP50_sapma'])})
+ej = os.path.join(HAZIRLIK, 'eslesmis_test.json')
+if os.path.exists(ej):
+    E = json.load(open(ej, encoding='utf-8'))
+    S['esl.B'] = E['B']
+    for bol, kisa in (('test', 'ic'), ('external', 'dis')):
+        v = E['bolumler'][bol]
+        for m in ('baseline', 'karisik', 'yontem'):
+            S[f'esl.{kisa}.{m}'] = f3(v['AP50'][m])
+        for kar, kk2 in (('yontem-baseline', 'yb'), ('yontem-karisik', 'yk')):
+            k = v['karsilastirma'][kar]
+            S.update({f'esl.{kisa}.{kk2}.fark': f3(k['fark']), f'esl.{kisa}.{kk2}.alt': f3(k['GA95'][0]),
+                      f'esl.{kisa}.{kk2}.ust': f3(k['GA95'][1]), f'esl.{kisa}.{kk2}.p': pdeger(k['p_cift_yonlu'])})
 S.update({r['anahtar']: r['deger'] for r in csv.DictReader(open('veri_ozeti.csv', encoding='utf-8-sig'))})
 with open('sonuclar.tex', 'w', encoding='utf-8') as f:
     f.write('% OTOMATİK ÜRETİLDİ (sonuc_uret.py) -- elle değiştirmeyiniz; sonuclar.csv değişince yeniden üretiniz.\n')
