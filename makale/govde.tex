@@ -104,28 +104,50 @@ their limitations, and Section~\ref{sec:conclusion} concludes.
 \section{Methods}
 \label{sec:methods}
 
-%% HAFTA 2-B ŞEKİL 1 (blok diyagram) -- ALİ'NİN İŞİ: hocanın kuralı gereği diyagramı iskeletteki TikZ örneğinden
-%% SEN uyarlayacaksın; sohbet yalnız senin kodunu düzeltebilir. İskeletteki örnek aşağıda yorum satırında duruyor.
-%% Kutular kod sırasıyla: (1) eğitim bölmesi + 5.059 dış röntgen -> (2) Aşama 1: karışık eğitim, 15 epok (M1)
-%% -> (3) Aşama 2: yalnız eğitim bölmesiyle ince ayar, 20 epok (M2) -> (4) eşik doğrulamada seçilir
-%% -> (5) iç test ve dış set: AP50, önyükleme. Şekli ekleyince aşağıdaki cümlenin başındaki %% işaretini kaldır.
-%% Figure~\ref{fig:pipeline} shows the processing chain.
-%% \begin{figure}[t]
-%% \centering
-%% \begin{tikzpicture}[font=\footnotesize, node distance=0.018\linewidth,
-%%   kutu/.style={draw, rounded corners=1pt, minimum height=8mm, text width=0.15\linewidth, align=center, inner sep=1.5pt}]
-%%   \node[kutu] (a) {Recording $x[n]$};
-%%   \node[kutu, right=of a] (b) {Band-pass filter};
-%%   \node[kutu, right=of b] (c) {Features};
-%%   \node[kutu, right=of c] (d) {Classifier};
-%%   \node[kutu, right=of d] (e) {BA per fold};
-%%   \foreach \u/\v in {a/b,b/c,c/d,d/e} \draw[-latex] (\u) -- (\v);
-%% \end{tikzpicture}
-%% \caption{Processing chain. ...}
-%% \label{fig:pipeline}
-%% \end{figure}
-Table~\ref{tab:notation} lists the notation, Algorithm~\ref{alg:egitim} the training and
-evaluation steps and Table~\ref{tab:params} every setting used.
+%% HAFTA 3 ADIM 1: akış diyagramı (Şekil 1) iskeletteki TikZ örneğinden uyarlandı (hocanın Adım 1 istemi:
+%% tikzpicture + caption + label zorunlu). Kutular yalnız kodda bulunan adımlar: curuk_veri.py, train.py
+%% (runs/curuk, runs/curuk2), bagimsiz_test.py, eslesmis_test.py.
+Figure~\ref{fig:pipeline} shows the processing chain, Table~\ref{tab:notation} lists the notation,
+Algorithm~\ref{alg:egitim} gives the training and evaluation steps and Table~\ref{tab:params} every
+setting used.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[font=\footnotesize, node distance=4mm and 3mm,
+  kutu/.style={draw, rounded corners=1pt, minimum height=9mm, text width=0.27\linewidth, align=center, inner sep=2pt},
+  veri/.style={kutu, fill=black!6}]
+  \node[veri] (tr) {$\mathcal{D}_\mathrm{tr}$: training split\\ (caries, periapical lesion, impacted tooth)};
+  \node[veri, right=of tr] (pre) {$\mathcal{D}_\mathrm{pre}$: other public sources\\ (same three classes)};
+  \node[veri, left=of tr] (m14) {14-class YOLO26s ($M_0$)\\ trained on $\mathcal{D}_\mathrm{tr}$};
+  \node[kutu, below=of tr] (s1) {Stage 1: train on $\mathcal{D}_\mathrm{tr} \cup \mathcal{D}_\mathrm{pre}$\\ 15 epochs $\rightarrow M_1$};
+  \node[kutu, below=of s1] (s2) {Stage 2: fine-tune on $\mathcal{D}_\mathrm{tr}$ only\\ 20 epochs $\rightarrow M_2$};
+  \node[kutu, below=of s2] (tau) {Threshold $\tau$ chosen on $\mathcal{D}_\mathrm{val}$ (maximum $F_1$)};
+  \node[kutu, below=of tau] (ev) {$\mathcal{D}_\mathrm{te}$ and $\mathcal{D}_\mathrm{ext}$: $\mathrm{AP}_{50}$, $P$, $R$, $F_1$;\\ bootstrap intervals; paired comparison of $M_2$ with $M_0$ and $M_1$};
+  \node[kutu, right=of ev] (leak) {Near-duplicate check: $h(I)$, $d_\mathrm{H} \le 10$ against $\mathcal{D}_\mathrm{tr}$, $\mathcal{D}_\mathrm{val}$, $\mathcal{D}_\mathrm{pre}$};
+  \draw[-latex] (tr) -- (s1);
+  \draw[-latex] (pre) |- (s1);
+  \draw[-latex] (m14) |- node[pos=0.25, left, align=right] {initial\\ weights} (s1);
+  \draw[-latex] (s1) -- (s2);
+  \draw[-latex] (s2) -- (tau);
+  \draw[-latex] (tau) -- (ev);
+  \draw[-latex] (leak) -- (ev);
+\end{tikzpicture}
+\caption{Processing chain of the caries detector. Grey boxes are inputs; one pass of the chain
+produces one trained detector, which is evaluated once on the internal test split and once on the
+external set. The baseline $M_0$ and the mixed-stage detector $M_1$ are evaluated in the same way.}
+\label{fig:pipeline}
+\end{figure}
+
+\subsection{Preprocessing and feature extraction}
+\label{sec:prep}
+The labels of the 14-class data set were reduced to the three classes of $\mathcal{D}_\mathrm{pre}$
+(caries, periapical lesion and impacted tooth) for the caries detector; boxes of the other eleven
+conditions were dropped and images without a label file were skipped. Radiographs were not
+cropped, filtered or enhanced: the training library resizes each radiograph so that its long side
+is 1024 pixels, pads it to a square and scales pixel values to 0--1, both in training and in
+testing. During training only, the augmentations of Table~\ref{tab:params} were applied. No
+hand-crafted features were used: the convolutional backbone of the detector learns the image
+features, and the detection head outputs boxes with class scores $s$.
 
 \subsection{Data}
 \label{sec:data}
@@ -141,11 +163,13 @@ were used as released; no image was relabelled or excluded. The training split h
 The released files contain no patient identifier, age or sex; the splits are therefore by record,
 not by patient, which is addressed by the near-duplicate check below.
 
-For the intermediate training stage we used \sonuc{veri.ek} panoramic radiographs with
-\sonuc{ek.car} caries boxes from a public collection that merges the DENTEX
+For the intermediate training stage we used a public collection that merges the DENTEX
 benchmark~\cite{Hamamci2023} and OralXrays-9~\cite{Chen2025} and maps their labels to caries,
-periapical lesion and impacted tooth (Hugging Face, Creative Commons Attribution-NonCommercial 4.0)
-\textbf{[KONTROL: 5.059 röntgenin nasıl seçildiği ve koleksiyonun tam künyesi]}. Only public,
+periapical lesion and impacted tooth (\emph{Dental Panoramic X-Ray Detection Dataset}, Liodon AI,
+Hugging Face, Creative Commons Attribution-NonCommercial 4.0). Of its \sonuc{ek.toplam} training
+radiographs, the \sonuc{veri.ek} that had been downloaded were used without further selection
+(\sonuc{ek.oral} from OralXrays-9 and \sonuc{ek.dentex} from DENTEX; \sonuc{ek.car} caries boxes)
+\textbf{[KONTROL: indirme neden yarıda kaldı / bilinçli bir alt küme mi]}. Only public,
 de-identified radiographs were used and no new data were collected; ethical approval was therefore
 not required \textbf{[KONTROL]}.
 
@@ -180,12 +204,16 @@ All detectors are one-stage YOLO26 detectors~\cite{Redmon2016} trained with the 
 library (Table~\ref{tab:params}).
 
 \emph{Baseline ($M_0$).} A YOLO26s detector initialised from the library's pre-trained weights
-was trained on $\mathcal{D}_\mathrm{tr}$ for all \sonuc{veri.sinif} conditions; its caries boxes
-form the baseline \textbf{[KONTROL: best\_yolo26s.pt, yolo26s\_nazik koşusunun 32. epok kaydı]}.
+was trained on $\mathcal{D}_\mathrm{tr}$ for all \sonuc{veri.sinif} conditions; the checkpoint with
+the highest validation fitness after 33 epochs was kept, and its caries boxes form the baseline.
+%% Kanıt (8 Aralık 2026): best_yolo26s.pt'nin kaydında epoch=32 (0'dan sayılır), best_fitness 0,22344 = 33. epok;
+%% Ultralytics val ile yeniden ölçüldü: dış CAR 0,3199, test 0,4857 = weights/metrics_1024.json'daki best.pt (0,3198/0,4857).
 
 \emph{Two-stage training ($M_1$, $M_2$).} A YOLO26s detector with three classes (caries,
-periapical lesion, impacted tooth) was initialised from the 14-class YOLO26s weights
-\textbf{[KONTROL: curuk.pt'nin başladığı weights/best.pt artık diskte yok]}. In stage~1 it was
+periapical lesion, impacted tooth) was initialised from the weights of $M_0$; the detection head
+was rebuilt for three classes. In stage~1 it was
+%% Kanıt: curuk.pt "weights/best.pt"den başladı (6 Eki 00:11). O tarihte best.pt = yukarıdaki YOLO26s (metrics_1024.json
+%% ile aynı değerler; YOLO26m best.pt'ye 6 Eki 05:06'dan sonra geçti, 1280 sürümü best_1280.pt adıyla ayrı tutuldu).
 trained for 15 epochs on $\mathcal{D}_\mathrm{tr} \cup \mathcal{D}_\mathrm{pre}$, giving the
 mixed-stage detector $M_1$. In stage~2, $M_1$ was fine-tuned for 20 epochs on
 $\mathcal{D}_\mathrm{tr}$ alone, giving $M_2$. The other-centre radiographs thus enter only an
@@ -205,7 +233,7 @@ where they fit a detection task \textbf{[KONTROL: Hafta 5-B'de madde madde işar
 \caption{Two-stage training and evaluation of the caries detector}
 \label{alg:egitim}
 \begin{algorithmic}[1]
-\Require $\mathcal{D}_\mathrm{tr}$, $\mathcal{D}_\mathrm{val}$, $\mathcal{D}_\mathrm{te}$, $\mathcal{D}_\mathrm{ext}$, $\mathcal{D}_\mathrm{pre}$; 14-class YOLO26s weights
+\Require $\mathcal{D}_\mathrm{tr}$, $\mathcal{D}_\mathrm{val}$, $\mathcal{D}_\mathrm{te}$, $\mathcal{D}_\mathrm{ext}$, $\mathcal{D}_\mathrm{pre}$; weights of $M_0$
 \State $M_1 \gets$ train three-class detector on $\mathcal{D}_\mathrm{tr} \cup \mathcal{D}_\mathrm{pre}$ for 15 epochs \Comment{stage 1}
 \State $M_2 \gets$ fine-tune $M_1$ on $\mathcal{D}_\mathrm{tr}$ for 20 epochs \Comment{stage 2}
 \For{each test radiograph $I \in \mathcal{D}_\mathrm{te} \cup \mathcal{D}_\mathrm{ext}$}
@@ -246,7 +274,8 @@ the ranked list give the interpolated average precision
 where $P(\tilde r)$ is the precision at recall $\tilde r$. Equation~\eqref{eq:ap} summarises the
 precision--recall curve without a threshold and ranges from 0 to 1; it was computed by our own
 script, which is why its values can differ in the third decimal from those printed by the training
-library \textbf{[KONTROL]}. The reporting threshold $\tau$ was the value in
+library (for the baseline on the external set, 0.320 from the library and \sonuc{esl.dis.baseline}
+from our script). The reporting threshold $\tau$ was the value in
 $\{0.05, 0.06, \dots, 0.60\}$ that maximised $F_1(\tau) = 2P(\tau)R(\tau)/(P(\tau)+R(\tau))$ on
 $\mathcal{D}_\mathrm{val}$, and was then applied once to each test set.
 
@@ -277,8 +306,8 @@ Matching and scoring & $\mathrm{IoU} \ge 0.5$; $s \ge 0.01$; 101-point $\mathrm{
 Threshold grid & 0.05 to 0.60, step 0.01; chosen: caries \sonuc{car.esik}, root canal treatment \sonuc{end.esik} & \textbf{[GEREKÇE YOK]} for the grid limits \\
 Near-duplicate limit & $d_\mathrm{H} \le 10$ of 256 bits & \textbf{[GEREKÇE YOK]} \\
 Bootstrap & 1000 (intervals), \sonuc{esl.B} (paired); seed 2242; 4 subsets & \textbf{[GEREKÇE YOK]} \\
-Software & Python 3.14.5, PyTorch 2.14.0, Ultralytics 8.4.155, NumPy 2.5.2 & version used \textbf{[KONTROL: eğitim anındaki sürümler]} \\
-Hardware & NVIDIA GeForce RTX 3060 Laptop GPU & \textbf{[KONTROL: eğitimler bu dizüstünde mi yapıldı]} \\
+Software & Ultralytics 8.4.155 (recorded in every checkpoint); Python 3.14.5, PyTorch 2.14.0, NumPy 2.5.2 (evaluation) & versions used \\
+Hardware & NVIDIA GeForce RTX 3060 Laptop GPU & training and evaluation machine \\
 Run time & stage 1: about 102 min; stage 2: about 19 min & from the training logs \\
 Code & \url{https://github.com/ali-cakiroglu/dis-rontgeni-analizi} & \textbf{[KONTROL: çift kör gönderimde başlık sayfasına taşınır]} \\
 \bottomrule

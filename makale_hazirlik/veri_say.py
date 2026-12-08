@@ -52,6 +52,10 @@ def main():
     n, kutu = say(EK / "images" / "train", EK / "labels" / "train", ["CAR", "API", "IMT"])
     S["veri.ek"] = n
     S["ek.car"] = kutu["CAR"]
+    adlar = [p.name for p in (EK / "images" / "train").iterdir() if p.suffix.lower() in UZANTI]
+    S["ek.oral"] = sum(a.startswith("oral_") for a in adlar)       # OralXrays-9 kaynaklı
+    S["ek.dentex"] = sum(a.startswith("train_") for a in adlar)    # DENTEX kaynaklı
+    S["ek.toplam"] = 9928                                          # koleksiyonun README'sindeki train sayısı
     S["veri.havuz"] = S["veri.egitim"] + S["veri.dogrulama"] + S["veri.ek"]   # kopya kontrolündeki havuz
     yol = KOK / "makale" / "veri_ozeti.csv"
     with open(yol, "w", encoding="utf-8", newline="") as f:
