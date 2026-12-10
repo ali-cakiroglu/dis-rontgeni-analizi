@@ -111,7 +111,7 @@ Figure~\ref{fig:pipeline} shows the processing chain, Table~\ref{tab:notation} l
 Algorithm~\ref{alg:egitim} gives the training and evaluation steps and Table~\ref{tab:params} every
 setting used.
 
-\begin{figure}[t]
+\begin{figure}[!htbp]
 \centering
 \begin{tikzpicture}[font=\footnotesize, node distance=4mm and 3mm,
   kutu/.style={draw, rounded corners=1pt, minimum height=9mm, text width=0.27\linewidth, align=center, inner sep=2pt},
@@ -178,7 +178,7 @@ Only public,
 de-identified radiographs were used and no new data were collected; ethical approval was therefore
 not required \textbf{[KONTROL]}.
 
-\begin{table}[t]
+\begin{table}[!htbp]
 \caption{Notation.}
 \label{tab:notation}
 \centering
@@ -234,7 +234,7 @@ follow the CLAIM checklist~\cite{Tejani2024} and the checklist for artificial in
 dental research~\cite{Schwendicke2021}; reporting items of STARD~\cite{Bossuyt2015} are applied
 where they fit a detection task \textbf{[KONTROL: Hafta 5-B'de madde madde işaretlenecek]}.
 
-\begin{algorithm}[t]
+\begin{algorithm}[!htbp]
 \caption{Two-stage training and evaluation of the caries detector}
 \label{alg:egitim}
 \begin{algorithmic}[1]
@@ -271,9 +271,12 @@ identical images but not different radiographs of the same patient.
 \label{sec:protocol}
 Detections with $s \ge 0.01$ were sorted by $s$ and matched greedily to reference boxes of the same
 class at $\mathrm{IoU} \ge 0.5$; each reference box can be matched once. Precision and recall over
-the ranked list give the interpolated average precision
+the ranked list give the precision envelope $\hat P(r) = \max_{\tilde r \ge r} P(\tilde r)$, padded
+with precision 1 at recall 0 and precision 0 at recall 1 and linearly interpolated between the
+recall values of the list. Its area is approximated with the trapezoidal rule on 101 recall points
+$r_k = k/100$:
 \begin{equation}
-  \mathrm{AP}_{50} = \frac{1}{101} \sum_{r \in \{0, 0.01, \dots, 1\}} \max_{\tilde r \ge r} P(\tilde r),
+  \mathrm{AP}_{50} = \sum_{k=1}^{100} \frac{\hat P(r_{k-1}) + \hat P(r_k)}{2}\,\left(r_k - r_{k-1}\right),
   \label{eq:ap}
 \end{equation}
 where $P(\tilde r)$ is the precision at recall $\tilde r$. Equation~\eqref{eq:ap} summarises the
@@ -288,11 +291,11 @@ Uncertainty was estimated by resampling radiographs with replacement: 1000 sampl
 confidence interval of each $\mathrm{AP}_{50}$, and $B = \sonuc{esl.B}$ paired samples for the
 difference $\Delta$ between two detectors, in which both detectors are scored on the same resampled
 radiographs. The two-sided bootstrap $p$ value is
-$2 \min\{\Pr(\Delta^{*} \le 0), \Pr(\Delta^{*} \ge 0)\}$ over the $B$ samples. Each test set was
+$\min\{1,\, 2 \min[\Pr(\Delta^{*} \le 0), \Pr(\Delta^{*} \ge 0)]\}$ over the $B$ samples. Each test set was
 also split with a fixed seed into four random subsets to report the mean and standard deviation of
 $\mathrm{AP}_{50}$. All values are produced by the released scripts from two result files.
 
-\begin{table}[t]
+\begin{table}[!htbp]
 \caption{Settings. Values marked ``default'' are the Ultralytics defaults and were not tuned.}
 \label{tab:params}
 \centering
@@ -307,7 +310,7 @@ Epochs & $M_0$: up to 100, patience 30; stage 1: 15, patience 6; stage 2: 20, pa
 Optimiser and learning rate & library ``auto'' optimiser; initial rate 0.01, final factor 0.01, momentum 0.937, weight decay 0.0005, warm-up 3 epochs & default \\
 Augmentation & HSV 0.015/0.7/0.4, translation 0.1, scale 0.5, horizontal flip 0.5, mosaic 1.0 (off in last 10 epochs), no rotation or vertical flip & default \\
 Mixed precision; training seed & on; 0 & default \\
-Matching and scoring & $\mathrm{IoU} \ge 0.5$; $s \ge 0.01$; 101-point $\mathrm{AP}_{50}$ & common detection convention \\
+Matching and scoring & $\mathrm{IoU} \ge 0.5$; $s \ge 0.01$; $\mathrm{AP}_{50}$ by Eq.~\eqref{eq:ap} on 101 recall points & common detection convention \\
 Threshold grid & 0.05 to 0.60, step 0.01; chosen: caries \sonuc{car.esik}, root canal treatment \sonuc{end.esik} & \textbf{[GEREKÇE YOK]} for the grid limits \\
 Near-duplicate limit & $d_\mathrm{H} \le 10$ of 256 bits & \textbf{[GEREKÇE YOK]} \\
 Bootstrap & 1000 (intervals), \sonuc{esl.B} (paired); seed 2242; 4 subsets & \textbf{[GEREKÇE YOK]} \\

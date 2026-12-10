@@ -19,7 +19,16 @@
 \biboptions{numbers,sort&compress}
 \usepackage{lineno}
 \input{ortak_baslik}
-\newenvironment{genistablo}{\begin{table}[t]}{\end{table}}   %% tek sütun: normal tablo
+\newenvironment{genistablo}{\begin{table}[!htbp]}{\end{table}}   %% tek sütun: normal tablo
+%% Tablo ve şekiller kaynakçadan sonraya kaymasın: her bölüm başında bekleyen şekil/tablo basılır
+%% (placeins) ve büyük tabloların sayfaya sığma oranları gevşetilir.
+\usepackage[section]{placeins}
+\renewcommand{\topfraction}{0.9}
+\renewcommand{\bottomfraction}{0.8}
+\renewcommand{\textfraction}{0.07}
+\renewcommand{\floatpagefraction}{0.7}
+\setcounter{topnumber}{3}
+\setcounter{totalnumber}{5}
 
 \journal{Dentomaxillofacial Radiology}   %% HAFTA 1-A: hedef dergi (yedek: Diagnostics, MDPI). Kart: DERGI_KARTI.md
 %% DMFR kılavuzu (25.11.2026): Research Article en çok 7000 kelime, 50 kaynak, 10 şekil, 5 tablo;
@@ -50,30 +59,31 @@
 %% YÖN: 'rose', 'improved' gibi kelimeleri sonucunuzun yönüne göre seçiniz; düşük değeri iyi olan metrikte (MAE, RMSE)
 %% sonuc_uret.py'de IYI_YON = -1 yapınız ve 'fell', 'had a lower error' gibi yazınız (fark.ort o zaman eksidir).
 \begin{abstract}
-%% DMFR: en çok 250 kelime, kısaltma ve atıf yok, beş alt başlık (Hafta 1 özeti; sayılar \sonuc ile).
-\textbf{Objectives:} Caries detectors trained on panoramic radiographs from one centre lose accuracy
-in other clinics, limiting their use as student feedback tools. This study examined whether
-radiographs from other centres help when used only in an intermediate training stage.
-\textbf{Methods:} A public dataset of \sonuc{veri.kayit} annotated panoramic radiographs and its
-external validation set of \sonuc{veri.dis} radiographs from other clinics were used. A one-stage
-caries detector, initialised from a 14-class model, was trained on the training split together with
-\sonuc{veri.ek} radiographs from other public sources, then fine-tuned on the training split only; a
-separate 14-class detector supplied root canal treatment detections. Thresholds were fixed on the
-validation split and near-duplicates checked with 256-bit image hashes. Average precision at 50\%
-box overlap was reported with bootstrap 95\% confidence intervals and paired bootstrap model
-comparisons.
-\textbf{Results:} No test or external image was a near-duplicate of a training image. On external
-validation, caries average precision was \sonuc{car.dis.ap} (95\% confidence interval
-\sonuc{car.dis.alt}--\sonuc{car.dis.ust}) after both stages, \sonuc{esl.dis.baseline} for a
-single-model baseline and \sonuc{esl.dis.karisik} after the mixed stage alone. The paired gain over
-the baseline was \sonuc{esl.dis.yb.fark} (\sonuc{esl.dis.yb.alt}--\sonuc{esl.dis.yb.ust}) externally
-and \sonuc{esl.ic.yb.fark} (\sonuc{esl.ic.yb.alt} to \sonuc{esl.ic.yb.ust}) internally. Root canal
-treatment reached \sonuc{end.dis.ap} externally and \sonuc{end.ic.ap} internally.
-\textbf{Conclusions:} Using external radiographs only before final fine-tuning on the original data
-was associated with better cross-clinic caries detection without internal loss; the role of the
-intermediate stage remains to be tested.
-\textbf{Advances in knowledge:} The study separates how multi-centre radiographs enter training from
-the radiographs themselves, under leakage-checked external validation.
+%% DMFR: en çok 250 kelime, kısaltma ve atıf yok, beş alt başlık; sayılar \sonuc ile.
+%% 10 Ara 2026 yeniden yazıldı: amaç tek soruya indirildi, yöntem adımları sırayla, sonuçta birincil ölçüt
+%%   (dış set çürük) + p değerleri, sonuç cümlesi yalnız ölçülene dayanıyor (ablasyon yapılmadı).
+\textbf{Objectives:} To test whether panoramic radiographs from other centres, used only in an
+intermediate training stage, improve caries detection in clinics not seen during training.
+\textbf{Methods:} A public data set of \sonuc{veri.kayit} labelled panoramic radiographs and an
+external set of \sonuc{veri.dis} radiographs from other clinics were used. A detector initialised
+from a baseline model for \sonuc{veri.sinif} conditions was trained for 15 epochs on the training
+split plus \sonuc{veri.ek} radiographs from other centres (mixed stage), then fine-tuned for
+20 epochs on the training split alone (two-stage model). Thresholds were set on the
+validation split. Average precision at an overlap of 0.5 was reported with bootstrap 95\% confidence
+intervals; models were compared by paired bootstrap.
+\textbf{Results:} No test radiograph was a near-duplicate of a training radiograph. On the external set, caries average precision was
+\sonuc{car.dis.ap} (95\% confidence interval \sonuc{car.dis.alt}--\sonuc{car.dis.ust}) for the
+two-stage model, \sonuc{esl.dis.baseline} for the baseline and \sonuc{esl.dis.karisik} after the
+mixed stage; the paired difference from the baseline was \sonuc{esl.dis.yb.fark}
+(\sonuc{esl.dis.yb.alt}--\sonuc{esl.dis.yb.ust}; $p$~\sonuc{esl.dis.yb.p}). On the internal test
+split the difference was \sonuc{esl.ic.yb.fark} (\sonuc{esl.ic.yb.alt} to \sonuc{esl.ic.yb.ust};
+$p$~\sonuc{esl.ic.yb.p}).
+\textbf{Conclusions:} Using radiographs from other centres only before final fine-tuning on the
+original data was associated with better caries detection in other clinics without internal loss.
+Whether the intermediate stage itself causes the gain was not tested.
+\textbf{Advances in knowledge:} Radiographs from other centres were associated with lower
+external caries detection when kept in the last training stage, but with higher detection when
+followed by fine-tuning on the original data.
 \end{abstract}
 %% Dergi YAPILANDIRILMIŞ özet istiyorsa (ör. CMPB) yukarıdaki paragrafı derginin başlıklarına bölünüz:
 %% \textbf{Background and Objective:} ... \textbf{Methods:} ... \textbf{Results:} ... \textbf{Conclusions:} ...
