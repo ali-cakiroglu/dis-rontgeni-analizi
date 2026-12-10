@@ -12,6 +12,7 @@
 \usepackage{url}
 
 %% --- Sonuç makroları: \sonuc{anahtar}. Değer yoksa PDF'te kalın "??anahtar" çıkar (sessiz geçmez). ---
+\newif\ifablasyonvar   %% sonuclar.tex açar/kapatır: ablasyon (iddia 4) sonucu geldiyse ilgili cümleler PDF'e girer
 \makeatletter
 \newcommand{\sonucyaz}[2]{\expandafter\gdef\csname sonuc@#1\endcsname{#2}}
 \newcommand{\sonuc}[1]{\@ifundefined{sonuc@#1}{\textbf{??\detokenize{#1}}}{\csname sonuc@#1\endcsname}}

@@ -190,6 +190,7 @@ Symbol & Meaning & Unit \\
 $\mathcal{D}_\mathrm{tr}, \mathcal{D}_\mathrm{val}, \mathcal{D}_\mathrm{te}, \mathcal{D}_\mathrm{ext}$ & Training, validation, internal test and external sets & radiographs \\
 $\mathcal{D}_\mathrm{pre}$ & Radiographs from other public sources (intermediate stage) & radiographs \\
 $M_0, M_1, M_2$ & Baseline, mixed-stage and two-stage caries detectors & -- \\
+\ifablasyonvar $M_\mathrm{A}$ & Detector fine-tuned from $M_0$ on $\mathcal{D}_\mathrm{tr}$ without the intermediate stage (ablation) & -- \\ \fi
 $s$ & Confidence score of a detected box & 0--1 \\
 $\mathrm{IoU}$ & Intersection over union of a detected and a reference box & 0--1 \\
 $\tau$ & Confidence threshold for reporting a box & 0--1 \\
@@ -226,6 +227,15 @@ intermediate stage, and the final weights are adapted to the original training d
 classes were kept because $\mathcal{D}_\mathrm{pre}$ is labelled only for them; mixing it into the
 14-class detector would have taught the detector to treat its unlabelled root canal treatments
 and restorations as background.
+
+%% İDDİA 4 (ablasyon) -- weights/ablasyon.pt eğitilip eslesmis_test.py + sonuc_uret.py yeniden koşulunca
+%%   sonuclar.tex '\ablasyonvartrue' yazar ve aşağıdaki bloklar PDF'e kendiliğinden girer. Eğitim yapılmadan GİRMEZ.
+\ifablasyonvar
+\emph{Ablation ($M_\mathrm{A}$).} To separate the effect of the intermediate stage from that of the
+additional fine-tuning, a three-class detector was initialised from $M_0$ in the same way and
+fine-tuned for 20 epochs on $\mathcal{D}_\mathrm{tr}$ alone with the settings of stage~2, without
+$\mathcal{D}_\mathrm{pre}$. $M_2$ and $M_\mathrm{A}$ differ only in whether stage~1 was run.
+\fi
 
 \emph{Complete tool.} In the tool, caries and periapical lesions come from $M_2$ and the other
 twelve conditions, including root canal treatment, from a separate YOLO26m detector trained for
@@ -290,7 +300,8 @@ $\mathcal{D}_\mathrm{val}$, and was then applied once to each test set.
 Uncertainty was estimated by resampling radiographs with replacement: 1000 samples for the 95\%
 confidence interval of each $\mathrm{AP}_{50}$, and $B = \sonuc{esl.B}$ paired samples for the
 difference $\Delta$ between two detectors, in which both detectors are scored on the same resampled
-radiographs. The two-sided bootstrap $p$ value is
+radiographs. $M_2$ was compared with $M_0$ and with $M_1$\ifablasyonvar, and with
+$M_\mathrm{A}$; $M_\mathrm{A}$ was also compared with $M_0$\fi. The two-sided bootstrap $p$ value is
 $\min\{1,\, 2 \min[\Pr(\Delta^{*} \le 0), \Pr(\Delta^{*} \ge 0)]\}$ over the $B$ samples. Each test set was
 also split with a fixed seed into four random subsets to report the mean and standard deviation of
 $\mathrm{AP}_{50}$. All values are produced by the released scripts from two result files.
@@ -306,7 +317,7 @@ Setting & Value & Reason \\
 \midrule
 Input size & 1024 pixels (long side) & \textbf{[GEREKÇE YOK]} \\
 Batch size & 4 (YOLO26s), 2 (YOLO26m) & GPU memory \textbf{[KONTROL]} \\
-Epochs & $M_0$: up to 100, patience 30; stage 1: 15, patience 6; stage 2: 20, patience 8; YOLO26m: 40, patience 12 & \textbf{[GEREKÇE YOK]} \\
+Epochs & $M_0$: up to 100, patience 30; stage 1: 15, patience 6; stage 2: 20, patience 8;\ifablasyonvar{} ablation: 20, patience 8;\fi{} YOLO26m: 40, patience 12 & \textbf{[GEREKÇE YOK]} \\
 Optimiser and learning rate & library ``auto'' optimiser; initial rate 0.01, final factor 0.01, momentum 0.937, weight decay 0.0005, warm-up 3 epochs & default \\
 Augmentation & HSV 0.015/0.7/0.4, translation 0.1, scale 0.5, horizontal flip 0.5, mosaic 1.0 (off in last 10 epochs), no rotation or vertical flip & default \\
 Mixed precision; training seed & on; 0 & default \\
@@ -334,6 +345,18 @@ script outputs and every reference against its DOI record \textbf{[KONTROL: Haft
 \section{Results}
 \label{sec:results}
 \emph{(To be written in week 3.)}
+
+%% İDDİA 4 sonucu: yalnız sayılar, yön yorumu yok (yorum Discussion'da Ali'nin). Ablasyon gelince kendiliğinden görünür.
+\ifablasyonvar
+\paragraph{Effect of the intermediate stage}
+Without the intermediate stage, $M_\mathrm{A}$ reached a caries $\mathrm{AP}_{50}$ of
+\sonuc{esl.dis.ablasyon} on the external set and \sonuc{esl.ic.ablasyon} on the internal test split.
+The paired difference $M_2 - M_\mathrm{A}$ was \sonuc{esl.dis.ya.fark} (95\% confidence interval
+\sonuc{esl.dis.ya.alt} to \sonuc{esl.dis.ya.ust}; $p$~\sonuc{esl.dis.ya.p}) on the external set and
+\sonuc{esl.ic.ya.fark} (\sonuc{esl.ic.ya.alt} to \sonuc{esl.ic.ya.ust}; $p$~\sonuc{esl.ic.ya.p}) on
+the internal test split. Compared with $M_0$, $M_\mathrm{A}$ differed by \sonuc{esl.dis.ab.fark}
+(\sonuc{esl.dis.ab.alt} to \sonuc{esl.dis.ab.ust}; $p$~\sonuc{esl.dis.ab.p}) on the external set.
+\fi
 
 %% ---------------------------------------------------------------------------
 %% 4 DISCUSSION  (HAFTA 4-B) -- YORUM ALİ'NİNDİR: önce kendi notların, sohbet yalnız İngilizceye çevirir.

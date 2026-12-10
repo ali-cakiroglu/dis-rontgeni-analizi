@@ -40,6 +40,16 @@ MODELLER = {
 }
 KARSILASTIRMALAR = [("yontem", "baseline"), ("yontem", "karisik")]
 
+# İddia 4 (ablasyon): ön eğitimsiz model = baseline'dan doğrudan curuk_bizim.yaml ile 20 epok (ara aşama YOK).
+# Eğitim komutu (proje kökünden):
+#   .venv\Scripts\python.exe train.py --model weights/best_yolo26s.pt --data data/curuk_bizim.yaml
+#       --epochs 20 --patience 8 --name ablasyon --nazik --cikti ablasyon.pt
+# weights/ablasyon.pt diskte varsa otomatik olarak dördüncü model eklenir; yoksa eski üç model aynen çalışır.
+ABLASYON = W / "ablasyon.pt"
+if ABLASYON.exists():
+    MODELLER["ablasyon"] = (W / "best_yolo26s.pt", ABLASYON)
+    KARSILASTIRMALAR += [("yontem", "ablasyon"), ("ablasyon", "baseline")]
+
 
 def main():
     from detector import DentalDetector

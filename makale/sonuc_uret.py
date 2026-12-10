@@ -92,14 +92,20 @@ if os.path.exists(ej):
     S['esl.B'] = E['B']
     for bol, kisa in (('test', 'ic'), ('external', 'dis')):
         v = E['bolumler'][bol]
-        for m in ('baseline', 'karisik', 'yontem'):
-            S[f'esl.{kisa}.{m}'] = f3(v['AP50'][m])
-        for kar, kk2 in (('yontem-baseline', 'yb'), ('yontem-karisik', 'yk')):
+        for m in ('baseline', 'karisik', 'yontem', 'ablasyon'):
+            if m in v['AP50']:                     # ablasyon yalnız weights/ablasyon.pt eğitildikten sonra var
+                S[f'esl.{kisa}.{m}'] = f3(v['AP50'][m])
+        for kar, kk2 in (('yontem-baseline', 'yb'), ('yontem-karisik', 'yk'),
+                         ('yontem-ablasyon', 'ya'), ('ablasyon-baseline', 'ab')):
+            if kar not in v['karsilastirma']:
+                continue
             k = v['karsilastirma'][kar]
             S.update({f'esl.{kisa}.{kk2}.fark': f3(k['fark']), f'esl.{kisa}.{kk2}.alt': f3(k['GA95'][0]),
                       f'esl.{kisa}.{kk2}.ust': f3(k['GA95'][1]), f'esl.{kisa}.{kk2}.p': pdeger(k['p_cift_yonlu'])})
 S.update({r['anahtar']: r['deger'] for r in csv.DictReader(open('veri_ozeti.csv', encoding='utf-8-sig'))})
 with open('sonuclar.tex', 'w', encoding='utf-8') as f:
     f.write('% OTOMATİK ÜRETİLDİ (sonuc_uret.py) -- elle değiştirmeyiniz; sonuclar.csv değişince yeniden üretiniz.\n')
+    # İddia 4 bayrağı: ablasyon sonucu geldiyse govde.tex'teki \ifablasyonvar bloğu PDF'e girer.
+    f.write('\\ablasyonvar' + ('true' if 'esl.dis.ya.fark' in S else 'false') + '\n')
     f.writelines(f'\\sonucyaz{{{k}}}{{{v}}}\n' for k, v in S.items())
 print('sonuclar.tex:', len(S), 'makro')
