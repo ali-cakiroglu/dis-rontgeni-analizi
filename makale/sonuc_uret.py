@@ -112,7 +112,8 @@ if os.path.exists(ej):
                 continue
             k = v['karsilastirma'][kar]
             S.update({f'esl.{kisa}.{kk2}.fark': f3(k['fark']), f'esl.{kisa}.{kk2}.alt': f3(k['GA95'][0]),
-                      f'esl.{kisa}.{kk2}.ust': f3(k['GA95'][1]), f'esl.{kisa}.{kk2}.p': pdeger(k['p_cift_yonlu'])})
+                      f'esl.{kisa}.{kk2}.ust': f3(k['GA95'][1]), f'esl.{kisa}.{kk2}.p': pdeger(k['p_cift_yonlu']),
+                      f'esl.{kisa}.{kk2}.pt': pdeger(k['p_cift_yonlu']).replace('= ', '').replace('< ', '$<$')})  # tablo hücresi
 S.update({r['anahtar']: r['deger'] for r in csv.DictReader(open('veri_ozeti.csv', encoding='utf-8-sig'))})
 with open('sonuclar.tex', 'w', encoding='utf-8') as f:
     f.write('% OTOMATİK ÜRETİLDİ (sonuc_uret.py) -- elle değiştirmeyiniz; sonuclar.csv değişince yeniden üretiniz.\n')

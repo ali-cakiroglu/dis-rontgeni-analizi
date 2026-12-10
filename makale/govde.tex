@@ -400,13 +400,14 @@ boxes. CI: 95\% bootstrap confidence interval over radiographs (1000 samples). S
 $\pm$ standard deviation over four random subsets of radiographs. All values are unitless (0--1).}
 \label{tab:perf}
 \centering
-\footnotesize
+\scriptsize
+\setlength{\tabcolsep}{3.5pt}
 \begin{tabular}{@{}llrcccccc@{}}
 \toprule
 Finding & Test set & $n$ & $\mathrm{AP}_{50}$ & CI & $P$ & $R$ & $F_1$ & $\mathrm{AP}_{50}$ subsets \\
 \midrule
-Caries ($\tau = \sonuc{car.esik}$) & Internal & \sonuc{car.ic.n} & \sonuc{car.ic.ap} & \sonuc{car.ic.alt}--\sonuc{car.ic.ust} & \sonuc{car.ic.p} & \sonuc{car.ic.r} & \sonuc{car.ic.f1} & \sonuc{car.ic.kort} $\pm$ \sonuc{car.ic.kss} \\
- & External & \sonuc{car.dis.n} & \sonuc{car.dis.ap} & \sonuc{car.dis.alt}--\sonuc{car.dis.ust} & \sonuc{car.dis.p} & \sonuc{car.dis.r} & \sonuc{car.dis.f1} & \sonuc{car.dis.kort} $\pm$ \sonuc{car.dis.kss} \\
+Caries & Internal & \sonuc{car.ic.n} & \sonuc{car.ic.ap} & \sonuc{car.ic.alt}--\sonuc{car.ic.ust} & \sonuc{car.ic.p} & \sonuc{car.ic.r} & \sonuc{car.ic.f1} & \sonuc{car.ic.kort} $\pm$ \sonuc{car.ic.kss} \\
+($\tau = \sonuc{car.esik}$) & External & \sonuc{car.dis.n} & \sonuc{car.dis.ap} & \sonuc{car.dis.alt}--\sonuc{car.dis.ust} & \sonuc{car.dis.p} & \sonuc{car.dis.r} & \sonuc{car.dis.f1} & \sonuc{car.dis.kort} $\pm$ \sonuc{car.dis.kss} \\
 Root canal & Internal & \sonuc{end.ic.n} & \sonuc{end.ic.ap} & \sonuc{end.ic.alt}--\sonuc{end.ic.ust} & \sonuc{end.ic.p} & \sonuc{end.ic.r} & \sonuc{end.ic.f1} & \sonuc{end.ic.kort} $\pm$ \sonuc{end.ic.kss} \\
 treatment ($\tau = \sonuc{end.esik}$) & External & \sonuc{end.dis.n} & \sonuc{end.dis.ap} & \sonuc{end.dis.alt}--\sonuc{end.dis.ust} & \sonuc{end.dis.p} & \sonuc{end.dis.r} & \sonuc{end.dis.f1} & \sonuc{end.dis.kort} $\pm$ \sonuc{end.dis.kss} \\
 \bottomrule
@@ -448,21 +449,26 @@ $\mathcal{D}_\mathrm{te}$, \sonuc{veri.test} radiographs, \sonuc{car.ic.n} carie
 $\mathcal{D}_\mathrm{ext}$, \sonuc{veri.dis} radiographs, \sonuc{car.dis.n} caries boxes.}
 \label{tab:paired}
 \centering
-\footnotesize
-\begin{tabular}{@{}lcc@{}}
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lcccccc@{}}
 \toprule
- & Internal test & External set \\
+ & \multicolumn{3}{c}{Internal test} & \multicolumn{3}{c}{External set} \\
+\cmidrule(lr){2-4}\cmidrule(l){5-7}
+Detector & $\mathrm{AP}_{50}$ & & & $\mathrm{AP}_{50}$ & & \\
 \midrule
-$M_0$ baseline (14 classes, $\mathcal{D}_\mathrm{tr}$) & \sonuc{esl.ic.baseline} & \sonuc{esl.dis.baseline} \\
-$M_1$ mixed stage ($\mathcal{D}_\mathrm{tr} \cup \mathcal{D}_\mathrm{pre}$) & \sonuc{esl.ic.karisik} & \sonuc{esl.dis.karisik} \\
-$M_2$ two-stage ($M_1$ fine-tuned on $\mathcal{D}_\mathrm{tr}$) & \sonuc{esl.ic.yontem} & \sonuc{esl.dis.yontem} \\
-\ifablasyonvar $M_\mathrm{A}$ ablation ($M_0$ fine-tuned on $\mathcal{D}_\mathrm{tr}$) & \sonuc{esl.ic.ablasyon} & \sonuc{esl.dis.ablasyon} \\ \fi
+$M_0$ baseline (14 classes, $\mathcal{D}_\mathrm{tr}$) & \sonuc{esl.ic.baseline} & & & \sonuc{esl.dis.baseline} & & \\
+$M_1$ mixed stage ($\mathcal{D}_\mathrm{tr} \cup \mathcal{D}_\mathrm{pre}$) & \sonuc{esl.ic.karisik} & & & \sonuc{esl.dis.karisik} & & \\
+$M_2$ two-stage ($M_1$ then $\mathcal{D}_\mathrm{tr}$) & \sonuc{esl.ic.yontem} & & & \sonuc{esl.dis.yontem} & & \\
+\ifablasyonvar $M_\mathrm{A}$ ablation ($M_0$ then $\mathcal{D}_\mathrm{tr}$) & \sonuc{esl.ic.ablasyon} & & & \sonuc{esl.dis.ablasyon} & & \\ \fi
 \midrule
-$M_2 - M_0$ & \sonuc{esl.ic.yb.fark} (\sonuc{esl.ic.yb.alt}, \sonuc{esl.ic.yb.ust}); $p$~\sonuc{esl.ic.yb.p} & \sonuc{esl.dis.yb.fark} (\sonuc{esl.dis.yb.alt}, \sonuc{esl.dis.yb.ust}); $p$~\sonuc{esl.dis.yb.p} \\
-$M_2 - M_1$ & \sonuc{esl.ic.yk.fark} (\sonuc{esl.ic.yk.alt}, \sonuc{esl.ic.yk.ust}); $p$~\sonuc{esl.ic.yk.p} & \sonuc{esl.dis.yk.fark} (\sonuc{esl.dis.yk.alt}, \sonuc{esl.dis.yk.ust}); $p$~\sonuc{esl.dis.yk.p} \\
+Paired difference & $\Delta$ & 95\% CI & $p$ & $\Delta$ & 95\% CI & $p$ \\
+\midrule
+$M_2 - M_0$ & \sonuc{esl.ic.yb.fark} & \sonuc{esl.ic.yb.alt}, \sonuc{esl.ic.yb.ust} & \sonuc{esl.ic.yb.pt} & \sonuc{esl.dis.yb.fark} & \sonuc{esl.dis.yb.alt}, \sonuc{esl.dis.yb.ust} & \sonuc{esl.dis.yb.pt} \\
+$M_2 - M_1$ & \sonuc{esl.ic.yk.fark} & \sonuc{esl.ic.yk.alt}, \sonuc{esl.ic.yk.ust} & \sonuc{esl.ic.yk.pt} & \sonuc{esl.dis.yk.fark} & \sonuc{esl.dis.yk.alt}, \sonuc{esl.dis.yk.ust} & \sonuc{esl.dis.yk.pt} \\
 \ifablasyonvar
-$M_2 - M_\mathrm{A}$ & \sonuc{esl.ic.ya.fark} (\sonuc{esl.ic.ya.alt}, \sonuc{esl.ic.ya.ust}); $p$~\sonuc{esl.ic.ya.p} & \sonuc{esl.dis.ya.fark} (\sonuc{esl.dis.ya.alt}, \sonuc{esl.dis.ya.ust}); $p$~\sonuc{esl.dis.ya.p} \\
-$M_\mathrm{A} - M_0$ & \sonuc{esl.ic.ab.fark} (\sonuc{esl.ic.ab.alt}, \sonuc{esl.ic.ab.ust}); $p$~\sonuc{esl.ic.ab.p} & \sonuc{esl.dis.ab.fark} (\sonuc{esl.dis.ab.alt}, \sonuc{esl.dis.ab.ust}); $p$~\sonuc{esl.dis.ab.p} \\
+$M_2 - M_\mathrm{A}$ & \sonuc{esl.ic.ya.fark} & \sonuc{esl.ic.ya.alt}, \sonuc{esl.ic.ya.ust} & \sonuc{esl.ic.ya.pt} & \sonuc{esl.dis.ya.fark} & \sonuc{esl.dis.ya.alt}, \sonuc{esl.dis.ya.ust} & \sonuc{esl.dis.ya.pt} \\
+$M_\mathrm{A} - M_0$ & \sonuc{esl.ic.ab.fark} & \sonuc{esl.ic.ab.alt}, \sonuc{esl.ic.ab.ust} & \sonuc{esl.ic.ab.pt} & \sonuc{esl.dis.ab.fark} & \sonuc{esl.dis.ab.alt}, \sonuc{esl.dis.ab.ust} & \sonuc{esl.dis.ab.pt} \\
 \fi
 \bottomrule
 \end{tabular}
