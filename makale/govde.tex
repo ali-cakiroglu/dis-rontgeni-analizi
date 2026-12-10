@@ -166,10 +166,15 @@ not by patient, which is addressed by the near-duplicate check below.
 For the intermediate training stage we used a public collection that merges the DENTEX
 benchmark~\cite{Hamamci2023} and OralXrays-9~\cite{Chen2025} and maps their labels to caries,
 periapical lesion and impacted tooth (\emph{Dental Panoramic X-Ray Detection Dataset}, Liodon AI,
-Hugging Face, Creative Commons Attribution-NonCommercial 4.0). Of its \sonuc{ek.toplam} training
-radiographs, the \sonuc{veri.ek} that had been downloaded were used without further selection
-(\sonuc{ek.oral} from OralXrays-9 and \sonuc{ek.dentex} from DENTEX; \sonuc{ek.car} caries boxes)
-\textbf{[KONTROL: indirme neden yarıda kaldı / bilinçli bir alt küme mi]}. Only public,
+Hugging Face, Creative Commons Attribution-NonCommercial 4.0). The download of its
+\sonuc{ek.toplam} training radiographs was interrupted, and the \sonuc{veri.ek} radiographs that had
+been downloaded were used without further selection (\sonuc{ek.oral} from OralXrays-9 and
+\sonuc{ek.dentex} from DENTEX; \sonuc{ek.car} caries boxes). For \sonuc{ek.etiketsiz} of them the
+label file had not been downloaded, so the training library treated them as images without findings.
+Whether this subset is representative of the whole collection was not checked.
+%% Kanıt: data/ek_veri/.cache/huggingface/download altında .incomplete dosyalar; images/val hiç inmemiş;
+%%   images/train 5.059, labels/train 5.000 dosya (10 Ara 2026'da kontrol edildi). Ali bilinçli seçim yapmadı.
+Only public,
 de-identified radiographs were used and no new data were collected; ethical approval was therefore
 not required \textbf{[KONTROL]}.
 
