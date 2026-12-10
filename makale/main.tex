@@ -51,6 +51,7 @@
 \cortext[cor1]{Corresponding author}
 \affiliation[kku]{organization={Department of Electrical and Electronics Engineering, University Name},
                   city={City}, country={Country}}
+%% Açık depo kopyası: gerçek yazar bilgileri yalnız Overleaf'te ve yerel kopyada.
 
 %% HAFTA 5-A -- Özet: TEK paragraf, derginin sınırı (çoğu Elsevier dergisinde en çok 250 kelime), atıf yok,
 %% tanımsız kısaltma yok. Sıra: (1) problem (2) amaç (3) veri ve yöntem, sayılarıyla (4) ana sonuç, aralıkla
@@ -59,34 +60,30 @@
 %% YÖN: 'rose', 'improved' gibi kelimeleri sonucunuzun yönüne göre seçiniz; düşük değeri iyi olan metrikte (MAE, RMSE)
 %% sonuc_uret.py'de IYI_YON = -1 yapınız ve 'fell', 'had a lower error' gibi yazınız (fark.ort o zaman eksidir).
 \begin{abstract}
-%% DMFR: en çok 250 kelime, kısaltma ve atıf yok, beş alt başlık; sayılar \sonuc ile.
-%% 10 Ara 2026 yeniden yazıldı: amaç tek soruya indirildi, yöntem adımları sırayla, sonuçta birincil ölçüt
-%%   (dış set çürük) + p değerleri, sonuç cümlesi yalnız ölçülene dayanıyor (ablasyon yapılmadı).
-\noindent\textbf{Objectives:} To test whether panoramic radiographs from other centres, used only in an
-intermediate training stage, improve caries detection in clinics not seen during training.
-\par\smallskip\noindent\textbf{Methods:} A public data set of \sonuc{veri.kayit} labelled panoramic radiographs and an
-external set of \sonuc{veri.dis} radiographs from other clinics were used. A detector initialised
-from a baseline model for \sonuc{veri.sinif} conditions was trained for 15 epochs on the training
-split plus \sonuc{veri.ek} radiographs from other centres (mixed stage), then fine-tuned for
-20 epochs on the training split alone (two-stage model). Thresholds were set on the
-validation split. Average precision at an overlap of 0.5 was reported with bootstrap 95\% confidence
-intervals; models were compared by paired bootstrap.
-\par\smallskip\noindent\textbf{Results:} No test radiograph was a near-duplicate of a training radiograph. On the external set, caries average precision was
-\sonuc{car.dis.ap} (95\% confidence interval \sonuc{car.dis.alt}--\sonuc{car.dis.ust}) for the
-two-stage model, \sonuc{esl.dis.baseline} for the baseline and \sonuc{esl.dis.karisik} after the
-mixed stage; the paired difference from the baseline was \sonuc{esl.dis.yb.fark}
+%% 10 Ara 2026 (Ali'nin isteği): alt başlıksız, tek paragraf (Elsevier tipi) özet. Sıra: sorun -> amaç -> veri ->
+%%   yöntem -> ana sonuç (aralık + p) -> iç test -> anlam -> sınır. Sayılar \sonuc ile; kısaltma ve atıf yok; <= 250 kelime.
+%% DİKKAT (gönderimde): DMFR yapılandırılmış özet istiyor (Objectives/Methods/Results/Conclusions/Advances in knowledge);
+%%   o dergiye gönderilirse bu paragraf o başlıklara bölünür. Hedef dergi değişirse olduğu gibi kalır.
+Caries detectors trained on panoramic radiographs from a single centre often lose accuracy in other
+clinics, which limits their value as feedback tools for dental students. This study examined whether
+panoramic radiographs from other centres improve caries detection in unseen clinics when they are
+used only in an intermediate training stage. A public data set of \sonuc{veri.kayit} labelled
+panoramic radiographs with a separate external set of \sonuc{veri.dis} radiographs from other
+clinics was used. A baseline detector for \sonuc{veri.sinif} dental conditions was trained on the
+training split. Starting from its weights, a caries detector was trained for 15 epochs on the
+training split together with \sonuc{veri.ek} public radiographs from other centres and then
+fine-tuned for 20 epochs on the training split alone. Reporting thresholds were fixed on the
+validation split, and no test radiograph was a near-duplicate of a training radiograph. On the
+external set, the two-stage detector reached an average precision of \sonuc{car.dis.ap} (95\%
+confidence interval \sonuc{car.dis.alt}--\sonuc{car.dis.ust}), compared with
+\sonuc{esl.dis.baseline} for the baseline and \sonuc{esl.dis.karisik} for the detector taken
+directly after mixed training; the paired difference from the baseline was \sonuc{esl.dis.yb.fark}
 (\sonuc{esl.dis.yb.alt}--\sonuc{esl.dis.yb.ust}; $p$~\sonuc{esl.dis.yb.p}). On the internal test
 split the difference was \sonuc{esl.ic.yb.fark} (\sonuc{esl.ic.yb.alt} to \sonuc{esl.ic.yb.ust};
-$p$~\sonuc{esl.ic.yb.p}).
-\par\smallskip\noindent\textbf{Conclusions:} Using radiographs from other centres only before final fine-tuning on the
-original data was associated with better caries detection in other clinics without internal loss.
-\ifablasyonvar\textbf{[KONTROL: ablasyon sonucuna göre bu cümle yeniden yazılacak; Results'taki $M_2-M_\mathrm{A}$ farkı]}\else Whether the intermediate stage itself causes the gain was not tested.\fi
-\par\smallskip\noindent\textbf{Advances in knowledge:} Radiographs from other centres were associated with lower
-external caries detection when kept in the last training stage, but with higher detection when
-followed by fine-tuning on the original data.
+$p$~\sonuc{esl.ic.yb.p}). Radiographs from other centres were thus associated with better caries
+detection in unseen clinics only when training ended on the original data.
+\ifablasyonvar\textbf{[KONTROL: ablasyon sonucuna göre bu cümle yeniden yazılacak; Results'taki $M_2-M_\mathrm{A}$ farkı]}\else Whether this gain comes from the intermediate stage itself or from the additional fine-tuning remains to be tested.\fi
 \end{abstract}
-%% Dergi YAPILANDIRILMIŞ özet istiyorsa (ör. CMPB) yukarıdaki paragrafı derginin başlıklarına bölünüz:
-%% \textbf{Background and Objective:} ... \textbf{Methods:} ... \textbf{Results:} ... \textbf{Conclusions:} ...
 
 %% Highlights AYRI dosyadır (highlights.txt): 3-5 madde, her biri boşluklar dahil en çok 85 karakter, sonuç sayısı yok.
 
@@ -104,7 +101,7 @@ panoramic radiography \sep dental caries \sep deep learning \sep transfer learni
 %% BEYANLAR (HAFTA 5-A). Başlıkların ADI ve SIRASI derginin kılavuzundan alınır; hepsi DOĞRU olmalıdır.
 %% ============================================================================
 \section*{CRediT authorship contribution statement}
-\textbf{Ad Soyad:} Conceptualization, Methodology, Software, Formal analysis, Writing -- original draft.
+\textbf{Ad Soyad:} Conceptualization, Methodology, Software, Formal analysis, Investigation, Visualization, Writing -- original draft.
 \textbf{Danışman Ad Soyad:} Supervision, Writing -- review \& editing.
 %% Roller CRediT listesinden seçilir; yalnız GERÇEKTEN yapılan roller yazılır.
 
@@ -130,7 +127,7 @@ reported values are available at \url{https://github.com/ali-cakiroglu/dis-rontg
 %% [KONTROL] Çift kör hakemlik: depo linki gönderim sürümünde yalnız başlık sayfasında; sonuçları üreten sürüme etiket (tag) verilecek.
 
 \section*{Declaration of generative AI and AI-assisted technologies in the manuscript preparation process}
-During the preparation of this work the authors used [TOOL NAME, version] to turn the authors'
+During the preparation of this work the authors used Claude Opus 5.5 (Anthropic) to turn the authors'
 own notes, code and results into English draft text for the Introduction, Methods, Results and
 Discussion; to suggest wording for the title, abstract, keywords, highlights and figure captions;
 to correct the authors' plotting and diagram code; and to adapt the authors' results script. The
