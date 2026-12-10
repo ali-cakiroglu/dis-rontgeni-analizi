@@ -133,10 +133,7 @@ setting used.
   \draw[-latex] (tau) -- (ev);
   \draw[-latex] (leak) -- (ev);
 \end{tikzpicture}
-\caption{Processing chain of the caries detector. Grey boxes are inputs; one pass of the chain
-produces one trained detector, which is evaluated once on the internal test split and once on the
-external set. The baseline $M_0$ and the mixed-stage detector $M_1$\ifablasyonvar{}, as well as the
-ablation detector $M_\mathrm{A}$ (Section~\ref{sec:method}),\fi{} are evaluated in the same way.}
+\caption{Processing chain of the caries detectors.}
 \label{fig:pipeline}
 \end{figure}
 
@@ -309,10 +306,10 @@ radiographs. $M_2$ was compared with $M_0$ and with $M_1$\ifablasyonvar, and wit
 $M_\mathrm{A}$; $M_\mathrm{A}$ was also compared with $M_0$\fi. The two-sided bootstrap $p$ value is
 $\min\{1,\, 2 \min[\Pr(\Delta^{*} \le 0), \Pr(\Delta^{*} \ge 0)]\}$ over the $B$ samples. Each test set was
 also split with a fixed seed into four random subsets to report the mean and standard deviation of
-$\mathrm{AP}_{50}$. All values are produced by the released scripts from two result files.
+$\mathrm{AP}_{50}$. All values are produced by the analysis scripts from two result files.
 
 \begin{table}[!htbp]
-\caption{Settings. Values marked ``default'' are the Ultralytics defaults and were not tuned.}
+\caption{Training and evaluation settings.}
 \label{tab:params}
 \centering
 \scriptsize
@@ -326,8 +323,8 @@ Epochs & $M_0$: 74 run (limit 100, patience 30, resumed once after an interrupti
 %% 10 Ara 2026 düzeltme: "auto" lr0=0.01 ve momentum 0.937'yi YOK SAYAR (ablasyon günlüğü: AdamW(lr=0.001429, momentum=0.9)).
 %%   14 sınıf için 0.000556 proje belgesinde (proje_panoramik_yolo.md) yazılı; aşama 1/2 ve YOLO26m günlüğü saklanmadı -> [KONTROL].
 Optimiser and learning rate & library ``auto'' setting, which ignores the initial rate and momentum and selected AdamW (momentum 0.9): learning rate 0.000556 (14 classes) and 0.001429 (three classes); final factor 0.01, weight decay 0.0005, warm-up 3 epochs & library rule for fewer than 10\,000 iterations \\
-Augmentation & HSV 0.015/0.7/0.4, translation 0.1, scale 0.5, horizontal flip 0.5, mosaic 1.0 (off in last 10 epochs), no rotation or vertical flip & default \\
-Mixed precision; training seed & on; 0 & default \\
+Augmentation & HSV 0.015/0.7/0.4, translation 0.1, scale 0.5, horizontal flip 0.5, mosaic 1.0 (off in last 10 epochs), no rotation or vertical flip & library default \\
+Mixed precision; training seed & on; 0 & library default \\
 Matching and scoring & $\mathrm{IoU} \ge 0.5$; $s \ge 0.01$; $\mathrm{AP}_{50}$ by Eq.~\eqref{eq:ap} on 101 recall points & common detection convention \\
 Threshold grid & 0.05 to 0.60, step 0.01; chosen: caries \sonuc{car.esik}, root canal treatment \sonuc{end.esik} & grid fixed before testing, not tuned \\
 Near-duplicate limit & $d_\mathrm{H} \le 10$ of 256 bits & fixed before the check, not tuned \\
@@ -335,14 +332,13 @@ Bootstrap & 1000 (intervals), \sonuc{esl.B} (paired); seed 2242; 4 subsets & fix
 Software & Ultralytics 8.4.155 (recorded in every checkpoint); Python 3.14.5, PyTorch 2.14.0, NumPy 2.5.2 (evaluation) & versions used \\
 Hardware & NVIDIA GeForce RTX 3060 Laptop GPU & training and evaluation machine \\
 Run time & stage 1: about 102 min; stage 2: about 19 min\ifablasyonvar{}; ablation: about 35 min\fi{} & from the training logs \\
-Code & \url{https://github.com/ali-cakiroglu/dis-rontgeni-analizi} & reproducibility \\
+Code & available on request & -- \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
-Analysis scripts and the English draft of this manuscript were prepared with the help of an
-artificial intelligence assistant (Claude Opus 5.5, Anthropic); the authors checked every number against the
-script outputs and every reference against its DOI record.
+An artificial intelligence assistant (Claude Opus 5.5, Anthropic) was used to assist with writing,
+code and LaTeX formatting; the authors checked every number against the script outputs.
 
 %% ---------------------------------------------------------------------------
 %% 3 RESULTS  (10 Ara 2026; hocanın yazım istemi Adım 2). Her sayı \sonuc ile (sonuc_uret.py <- bagimsiz_test.json,
@@ -364,10 +360,7 @@ for root canal treatment ($F_1 = \sonuc{end.val.f1}$, $\mathrm{AP}_{50} = \sonuc
 These thresholds were applied unchanged to both test sets.
 
 \begin{table}[!htbp]
-\caption{Near-duplicate check (Section~\ref{sec:leak}). For each test set and each comparison set:
-the smallest Hamming distance $d_\mathrm{H}$ between a test radiograph and its closest
-radiograph in the comparison set, the median of these closest distances, and the number of test
-radiographs with $d_\mathrm{H} \le 10$. Distances in bits of 256.}
+\caption{Near-duplicate check: Hamming distances (bits of 256) to the closest radiograph.}
 \label{tab:leak}
 \centering
 \footnotesize
@@ -399,17 +392,14 @@ four random subsets, the caries $\mathrm{AP}_{50}$ varied with a standard deviat
 \sonuc{car.ic.kss} on the internal test split and \sonuc{car.dis.kss} on the external set.
 
 \begin{table}[!htbp]
-\caption{Detection performance of the complete tool at the thresholds chosen on the validation
-split. Caries from $M_2$, root canal treatment from the 14-class YOLO26m detector. $n$: reference
-boxes. CI: 95\% bootstrap confidence interval over radiographs (1000 samples). Subsets: mean
-$\pm$ standard deviation over four random subsets of radiographs. All values are unitless (0--1).}
+\caption{Detection performance of the complete tool on the test sets.}
 \label{tab:perf}
 \centering
 \scriptsize
 \setlength{\tabcolsep}{3.5pt}
 \begin{tabular}{@{}llrcccccc@{}}
 \toprule
-Finding & Test set & $n$ & $\mathrm{AP}_{50}$ & CI & $P$ & $R$ & $F_1$ & $\mathrm{AP}_{50}$ subsets \\
+Finding & Test set & Boxes & $\mathrm{AP}_{50}$ & 95\% CI & $P$ & $R$ & $F_1$ & Subsets (mean $\pm$ SD) \\
 \midrule
 Caries & Internal & \sonuc{car.ic.n} & \sonuc{car.ic.ap} & \sonuc{car.ic.alt}--\sonuc{car.ic.ust} & \sonuc{car.ic.p} & \sonuc{car.ic.r} & \sonuc{car.ic.f1} & \sonuc{car.ic.kort} $\pm$ \sonuc{car.ic.kss} \\
 ($\tau = \sonuc{car.esik}$) & External & \sonuc{car.dis.n} & \sonuc{car.dis.ap} & \sonuc{car.dis.alt}--\sonuc{car.dis.ust} & \sonuc{car.dis.p} & \sonuc{car.dis.r} & \sonuc{car.dis.f1} & \sonuc{car.dis.kort} $\pm$ \sonuc{car.dis.kss} \\
@@ -447,10 +437,7 @@ to \sonuc{esl.dis.ya.ust}; $p$~\sonuc{esl.dis.ya.p}). On the internal test split
 \fi
 
 \begin{table}[!htbp]
-\caption{Caries $\mathrm{AP}_{50}$ of the training strategies on the same radiographs and paired
-bootstrap differences ($B = \sonuc{esl.B}$; 95\% confidence interval; two-sided $p$). Internal:
-$\mathcal{D}_\mathrm{te}$, \sonuc{veri.test} radiographs, \sonuc{car.ic.n} caries boxes. External:
-$\mathcal{D}_\mathrm{ext}$, \sonuc{veri.dis} radiographs, \sonuc{car.dis.n} caries boxes.}
+\caption{Caries $\mathrm{AP}_{50}$ of the training strategies and paired differences.}
 \label{tab:paired}
 \centering
 \scriptsize
@@ -481,11 +468,7 @@ $M_\mathrm{A} - M_0$ & \sonuc{esl.ic.ab.fark} & \sonuc{esl.ic.ab.alt}, \sonuc{es
 \begin{figure}[!htbp]
 \centering
 \includegraphics[width=\linewidth]{Figure_2.pdf}
-\caption{Caries detection of the training strategies on the same radiographs. (a) $\mathrm{AP}_{50}$
-of each detector on the internal test split (circles, \sonuc{veri.test} radiographs) and the
-external set (squares, \sonuc{veri.dis} radiographs). (b) Paired bootstrap differences in
-$\mathrm{AP}_{50}$ with 95\% confidence intervals ($B = \sonuc{esl.B}$); the dashed line marks no
-difference. Drawn by \texttt{sekil\_uret.py} from \texttt{eslesmis\_test.json}.}
+\caption{Caries $\mathrm{AP}_{50}$ of the detectors (a) and paired differences with 95\% confidence intervals (b).}
 \label{fig:paired}
 \end{figure}
 
@@ -500,9 +483,7 @@ precision and recall trade against each other, the table does not show that eith
 better.
 
 \begin{table}[!htbp]
-\caption{Precision ($P$) and recall ($R$) on the same test sets as the published detector of
-Mure\c{s}anu et al.~\cite{Muresanu2024} (their Tables~2 and~3). Not directly comparable: their
-confidence threshold is not reported, ours was chosen on the validation split.}
+\caption{Precision and recall compared with the published detector~\cite{Muresanu2024} (thresholds differ; not directly comparable).}
 \label{tab:lit}
 \centering
 \footnotesize
