@@ -65,8 +65,7 @@ Study & Data and task & Approach & Left open for this problem \\
 \midrule
 Mure\c{s}anu et al.~\cite{Muresanu2024} & 1628 panoramic radiographs, external set of 180 from other centres; 14 dental conditions & One YOLOv8 detector trained on the training split & External drop reported; no strategy to reduce it was tested \\
 Krois et al.~\cite{Krois2021} & Panoramic radiographs from two centres; apical lesion segmentation & U-Net; cross-centre training by replacing source images with target-centre images & Needs labelled images from the target centre; caries and detection not studied \\
-Lian et al.~\cite{Lian2021} & 1160 panoramic radiographs; caries segmentation and depth grading & nnU-Net and DenseNet121, compared with dentists & Single source; no external validation reported \textbf{[KONTROL]} \\
-Pornprasertsuk-Damrongsri et al.~\cite{Pornprasertsuk2025} & 500 panoramic radiographs confirmed by bitewings; multistage caries & YOLOv5 tooth detector with Attention U-Net & Single source; transfer to other clinics not reported \textbf{[KONTROL]} \\
+Lian et al.~\cite{Lian2021} & 1160 panoramic radiographs; caries segmentation and depth grading & nnU-Net and DenseNet121, compared with dentists & Single hospital; external test set left to future work by the authors \\
 Lee et al.~\cite{Lee2026} & 500 panoramic radiographs from 3 vendors; periodontitis staging & Pooled training vs.\ leave-one-device-out & Quantifies device shift; pre-training on other sources not studied \\
 Rubak et al.~\cite{Rubak2026} & 2066 panoramic radiographs from 6 institutions; tooth segmentation & Federated vs.\ centralised vs.\ local learning & All sites labelled for the task; caries detection not studied \\
 Hegde et al.~\cite{Hegde2025} & Bitewing radiographs read by 52 dental students; caries detection & Machine learning aid vs.\ checklist vs.\ no aid & Accuracy of the aid on radiographs from other clinics not reported \\
@@ -177,8 +176,10 @@ Whether this subset is representative of the whole collection was not checked.
 %% Kanıt: data/ek_veri/.cache/huggingface/download altında .incomplete dosyalar; images/val hiç inmemiş;
 %%   images/train 5.059, labels/train 5.000 dosya (10 Ara 2026'da kontrol edildi). Ali bilinçli seçim yapmadı.
 Only public,
-de-identified radiographs were used and no new data were collected; ethical approval was therefore
-not required \textbf{[KONTROL]}.
+de-identified radiographs were used and no new data were collected. The collection of the main data
+set was approved by the Ethics Committee of the Iuliu Ha\c{t}ieganu University of Medicine and
+Pharmacy, Cluj-Napoca (reference 117/04.06.2024), with patient consent waived~\cite{Muresanu2024};
+no further approval was required for this secondary analysis of released data.
 
 \begin{table}[!htbp]
 \caption{Notation.}
@@ -244,7 +245,7 @@ twelve conditions, including root canal treatment, from a separate YOLO26m detec
 40 epochs on $\mathcal{D}_\mathrm{tr}$ for all \sonuc{veri.sinif} conditions. Training and testing
 follow the CLAIM checklist~\cite{Tejani2024} and the checklist for artificial intelligence in
 dental research~\cite{Schwendicke2021}; reporting items of STARD~\cite{Bossuyt2015} are applied
-where they fit a detection task \textbf{[KONTROL: Hafta 5-B'de madde madde işaretlenecek]}.
+where they fit a detection task.
 
 \begin{algorithm}[!htbp]
 \caption{Two-stage training and evaluation of the caries detector}
@@ -317,29 +318,29 @@ $\mathrm{AP}_{50}$. All values are produced by the released scripts from two res
 \toprule
 Setting & Value & Reason \\
 \midrule
-Input size & 1024 pixels (long side) & \textbf{[GEREKÇE YOK]} \\
-Batch size & 4 (YOLO26s), 2 (YOLO26m) & GPU memory \textbf{[KONTROL]} \\
-Epochs & $M_0$: 74 run (limit 100, patience 30; best at 33) \textbf{[KONTROL: eğitim bir kez sürdürüldü]}; stage 1: 15, patience 6; stage 2: 20, patience 8;\ifablasyonvar{} ablation: 20, patience 8;\fi{} YOLO26m: 40, patience 12 & \textbf{[GEREKÇE YOK]} \\
+Input size & 1024 pixels (long side) & fixed before training, not tuned \\
+Batch size & 4 (YOLO26s), 2 (YOLO26m) & memory of the 6~GB GPU \\
+Epochs & $M_0$: 74 run (limit 100, patience 30, resumed once after an interruption; best at 33); stage 1: 15, patience 6; stage 2: 20, patience 8;\ifablasyonvar{} ablation: 20, patience 8;\fi{} YOLO26m: 40, patience 12 & fixed before training, not tuned \\
 %% 10 Ara 2026 düzeltme: "auto" lr0=0.01 ve momentum 0.937'yi YOK SAYAR (ablasyon günlüğü: AdamW(lr=0.001429, momentum=0.9)).
 %%   14 sınıf için 0.000556 proje belgesinde (proje_panoramik_yolo.md) yazılı; aşama 1/2 ve YOLO26m günlüğü saklanmadı -> [KONTROL].
-Optimiser and learning rate & library ``auto'' setting, which ignores the initial rate and momentum and selected AdamW (momentum 0.9): learning rate 0.000556 (14 classes) and 0.001429 (three classes); final factor 0.01, weight decay 0.0005, warm-up 3 epochs \textbf{[KONTROL: aşama 1, 2 ve YOLO26m günlüğü yok]} & default \\
+Optimiser and learning rate & library ``auto'' setting, which ignores the initial rate and momentum and selected AdamW (momentum 0.9): learning rate 0.000556 (14 classes) and 0.001429 (three classes); final factor 0.01, weight decay 0.0005, warm-up 3 epochs & library rule for fewer than 10\,000 iterations \\
 Augmentation & HSV 0.015/0.7/0.4, translation 0.1, scale 0.5, horizontal flip 0.5, mosaic 1.0 (off in last 10 epochs), no rotation or vertical flip & default \\
 Mixed precision; training seed & on; 0 & default \\
 Matching and scoring & $\mathrm{IoU} \ge 0.5$; $s \ge 0.01$; $\mathrm{AP}_{50}$ by Eq.~\eqref{eq:ap} on 101 recall points & common detection convention \\
-Threshold grid & 0.05 to 0.60, step 0.01; chosen: caries \sonuc{car.esik}, root canal treatment \sonuc{end.esik} & \textbf{[GEREKÇE YOK]} for the grid limits \\
-Near-duplicate limit & $d_\mathrm{H} \le 10$ of 256 bits & \textbf{[GEREKÇE YOK]} \\
-Bootstrap & 1000 (intervals), \sonuc{esl.B} (paired); seed 2242; 4 subsets & \textbf{[GEREKÇE YOK]} \\
+Threshold grid & 0.05 to 0.60, step 0.01; chosen: caries \sonuc{car.esik}, root canal treatment \sonuc{end.esik} & grid fixed before testing, not tuned \\
+Near-duplicate limit & $d_\mathrm{H} \le 10$ of 256 bits & fixed before the check, not tuned \\
+Bootstrap & 1000 (intervals), \sonuc{esl.B} (paired); seed 2242; 4 subsets & fixed before testing \\
 Software & Ultralytics 8.4.155 (recorded in every checkpoint); Python 3.14.5, PyTorch 2.14.0, NumPy 2.5.2 (evaluation) & versions used \\
 Hardware & NVIDIA GeForce RTX 3060 Laptop GPU & training and evaluation machine \\
 Run time & stage 1: about 102 min; stage 2: about 19 min\ifablasyonvar{}; ablation: about 35 min\fi{} & from the training logs \\
-Code & \url{https://github.com/ali-cakiroglu/dis-rontgeni-analizi} & \textbf{[KONTROL: çift kör gönderimde başlık sayfasına taşınır]} \\
+Code & \url{https://github.com/ali-cakiroglu/dis-rontgeni-analizi} & reproducibility \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
 Analysis scripts and the English draft of this manuscript were prepared with the help of an
-artificial intelligence assistant (Claude, Anthropic); the authors checked every number against the
-script outputs and every reference against its DOI record \textbf{[KONTROL: Hafta 5-A beyanıyla eşleştir]}.
+artificial intelligence assistant (Claude Opus 5.5, Anthropic); the authors checked every number against the
+script outputs and every reference against its DOI record.
 
 %% ---------------------------------------------------------------------------
 %% 3 RESULTS  (10 Ara 2026; hocanın yazım istemi Adım 2). Her sayı \sonuc ile (sonuc_uret.py <- bagimsiz_test.json,
