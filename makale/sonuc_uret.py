@@ -77,15 +77,26 @@ if os.path.exists(bj):
     kk = B['kopya_kontrolu']
     S['kopya.enkucuk'] = min(v['en_kucuk_uzaklik'] for bol in kk.values() for v in bol.values() if isinstance(v, dict))
     S['kopya.supheli'] = sum(v['neredeyse_ayni'] for bol in kk.values() for v in bol.values() if isinstance(v, dict))
+    # Kopya kontrolü ayrıntısı (Results tablosu): test kümesi x karşılaştırılan havuz -> en küçük ve ortanca en yakın uzaklık
+    for bol, kisa in (('test', 'ic'), ('external', 'dis')):
+        for havuz, hk in (('egitim', 'tr'), ('dogrulama', 'val'), ('on_egitim_5059', 'pre')):
+            v = kk[bol][havuz]
+            S.update({f'kopya.{kisa}.{hk}.min': v['en_kucuk_uzaklik'], f'kopya.{kisa}.{hk}.med': f"{v['ortanca_en_yakin']:.0f}",
+                      f'kopya.{kisa}.{hk}.n': v['neredeyse_ayni']})
     for kod, ad in (('CAR', 'car'), ('END', 'end')):
         c = B['siniflar'][kod]
         S[f'{ad}.esik'] = f2(c['esik_dogrulamada_secildi'])
+        v = c['dogrulama']
+        S.update({f'{ad}.val.ap': f3(v['AP50']), f'{ad}.val.p': f3(v['P']), f'{ad}.val.r': f3(v['R']),
+                  f'{ad}.val.f1': f3(v['F1'])})
         for bol, kisa in (('test', 'ic'), ('external', 'dis')):
             v = c[bol]
             S.update({f'{ad}.{kisa}.ap': f3(v['AP50']), f'{ad}.{kisa}.alt': f3(v['AP50_guven_araligi_95'][0]),
                       f'{ad}.{kisa}.ust': f3(v['AP50_guven_araligi_95'][1]), f'{ad}.{kisa}.p': f3(v['P']),
                       f'{ad}.{kisa}.r': f3(v['R']), f'{ad}.{kisa}.f1': f3(v['F1']),
-                      f'{ad}.{kisa}.kort': f3(v['AP50_ort']), f'{ad}.{kisa}.kss': f3(v['AP50_sapma'])})
+                      f'{ad}.{kisa}.kort': f3(v['AP50_ort']), f'{ad}.{kisa}.kss': f3(v['AP50_sapma']),
+                      f'{ad}.{kisa}.n': v['gercek'], f'{ad}.{kisa}.f1ort': f3(v['F1_ort']),
+                      f'{ad}.{kisa}.f1ss': f3(v['F1_sapma'])})
 ej = os.path.join(HAZIRLIK, 'eslesmis_test.json')
 if os.path.exists(ej):
     E = json.load(open(ej, encoding='utf-8'))

@@ -71,7 +71,7 @@ Lee et al.~\cite{Lee2026} & 500 panoramic radiographs from 3 vendors; periodonti
 Rubak et al.~\cite{Rubak2026} & 2066 panoramic radiographs from 6 institutions; tooth segmentation & Federated vs.\ centralised vs.\ local learning & All sites labelled for the task; caries detection not studied \\
 Hegde et al.~\cite{Hegde2025} & Bitewing radiographs read by 52 dental students; caries detection & Machine learning aid vs.\ checklist vs.\ no aid & Accuracy of the aid on radiographs from other clinics not reported \\
 \midrule
-\textbf{This work} & Data of~\cite{Muresanu2024}: internal test and external set from other clinics; caries & Other-centre radiographs~\cite{Hamamci2023,Chen2025} in an intermediate stage, then fine-tuning on the original data & Leakage-checked, paired comparison with a single-model baseline \\
+\textbf{This work} & Data of~\cite{Muresanu2024}: internal test and external set from other clinics; caries & Other-centre radiographs~\cite{Hamamci2023,Chen2025} in an intermediate stage, then fine-tuning on the original data & Leakage-checked, paired comparison with a single-model baseline\ifablasyonvar{} and with an ablation without the intermediate stage\fi \\
 \bottomrule
 \end{tabularx}
 \end{genistablo}
@@ -88,7 +88,8 @@ The contributions of this study are:
         of caries detection after mixed training with radiographs from other centres and after an
         additional fine-tuning stage on the original training split only.
   \item A paired bootstrap estimate of the difference from a single-model baseline on both the
-        internal test split and the external set.
+        internal test split and the external set\ifablasyonvar, and an ablation that applies the
+        same final fine-tuning without the intermediate stage\fi.
   \item A check of every test and external radiograph against all \sonuc{veri.havuz} radiographs
         used for training or model selection, with operating thresholds fixed on the validation
         split before testing.
@@ -134,7 +135,8 @@ setting used.
 \end{tikzpicture}
 \caption{Processing chain of the caries detector. Grey boxes are inputs; one pass of the chain
 produces one trained detector, which is evaluated once on the internal test split and once on the
-external set. The baseline $M_0$ and the mixed-stage detector $M_1$ are evaluated in the same way.}
+external set. The baseline $M_0$ and the mixed-stage detector $M_1$\ifablasyonvar{}, as well as the
+ablation detector $M_\mathrm{A}$ (Section~\ref{sec:method}),\fi{} are evaluated in the same way.}
 \label{fig:pipeline}
 \end{figure}
 
@@ -327,7 +329,7 @@ Near-duplicate limit & $d_\mathrm{H} \le 10$ of 256 bits & \textbf{[GEREKÇE YOK
 Bootstrap & 1000 (intervals), \sonuc{esl.B} (paired); seed 2242; 4 subsets & \textbf{[GEREKÇE YOK]} \\
 Software & Ultralytics 8.4.155 (recorded in every checkpoint); Python 3.14.5, PyTorch 2.14.0, NumPy 2.5.2 (evaluation) & versions used \\
 Hardware & NVIDIA GeForce RTX 3060 Laptop GPU & training and evaluation machine \\
-Run time & stage 1: about 102 min; stage 2: about 19 min & from the training logs \\
+Run time & stage 1: about 102 min; stage 2: about 19 min\ifablasyonvar{}; ablation: about 35 min\fi{} & from the training logs \\
 Code & \url{https://github.com/ali-cakiroglu/dis-rontgeni-analizi} & \textbf{[KONTROL: çift kör gönderimde başlık sayfasına taşınır]} \\
 \bottomrule
 \end{tabularx}
@@ -338,39 +340,274 @@ artificial intelligence assistant (Claude, Anthropic); the authors checked every
 script outputs and every reference against its DOI record \textbf{[KONTROL: Hafta 5-A beyanıyla eşleştir]}.
 
 %% ---------------------------------------------------------------------------
-%% 3 RESULTS  (HAFTA 3-B) -- henüz yazılmadı. Her alt bölüm iddia tablosundaki tek bir iddia:
-%%   iddia 1 (karışık vs iki aşamalı, dış set), iddia 2 (eşleştirilmiş fark), iddia 3 (sızıntı yok, eşik).
-%%   Sayılar sonuclar.tex'te hazır: \sonuc{esl.dis.yontem}, \sonuc{esl.dis.yb.fark} ... (sonuc_uret.py).
+%% 3 RESULTS  (10 Ara 2026; hocanın yazım istemi Adım 2). Her sayı \sonuc ile (sonuc_uret.py <- bagimsiz_test.json,
+%%   eslesmis_test.json). Yalnız Tablo~\ref{tab:lit}'teki Mureşanu et al. değerleri kaynaktan elle yazıldı
+%%   (Diagnostics 2024, Tablo 2 ve 3; PMC11507083 ile 10 Ara 2026'da doğrulandı).
 %% ---------------------------------------------------------------------------
 \section{Results}
 \label{sec:results}
-\emph{(To be written in week 3.)}
 
-%% İDDİA 4 sonucu: yalnız sayılar, yön yorumu yok (yorum Discussion'da Ali'nin). Ablasyon gelince kendiliğinden görünür.
+\subsection{Near-duplicate check and operating thresholds}
+\label{sec:res-leak}
+No radiograph of the internal test split or of the external set had a near-duplicate among the
+\sonuc{veri.havuz} radiographs used for training or model selection (Table~\ref{tab:leak}). The
+smallest Hamming distance found was \sonuc{kopya.enkucuk} of 256 bits, against a limit of 10; the
+median distance to the closest radiograph was \sonuc{kopya.ic.tr.med} bits or more for every
+combination. On the validation split, the threshold that maximised $F_1$ was \sonuc{car.esik} for
+caries ($F_1 = \sonuc{car.val.f1}$, $\mathrm{AP}_{50} = \sonuc{car.val.ap}$) and \sonuc{end.esik}
+for root canal treatment ($F_1 = \sonuc{end.val.f1}$, $\mathrm{AP}_{50} = \sonuc{end.val.ap}$).
+These thresholds were applied unchanged to both test sets.
+
+\begin{table}[!htbp]
+\caption{Near-duplicate check (Section~\ref{sec:leak}). For each test set and each comparison set:
+the smallest Hamming distance $d_\mathrm{H}$ between a test radiograph and its closest
+radiograph in the comparison set, the median of these closest distances, and the number of test
+radiographs with $d_\mathrm{H} \le 10$. Distances in bits of 256.}
+\label{tab:leak}
+\centering
+\footnotesize
+\begin{tabular}{@{}llrrr@{}}
+\toprule
+Test set & Compared with & Smallest $d_\mathrm{H}$ & Median closest $d_\mathrm{H}$ & $d_\mathrm{H} \le 10$ \\
+\midrule
+$\mathcal{D}_\mathrm{te}$ (\sonuc{veri.test}) & $\mathcal{D}_\mathrm{tr}$ (\sonuc{veri.egitim}) & \sonuc{kopya.ic.tr.min} & \sonuc{kopya.ic.tr.med} & \sonuc{kopya.ic.tr.n} \\
+ & $\mathcal{D}_\mathrm{val}$ (\sonuc{veri.dogrulama}) & \sonuc{kopya.ic.val.min} & \sonuc{kopya.ic.val.med} & \sonuc{kopya.ic.val.n} \\
+ & $\mathcal{D}_\mathrm{pre}$ (\sonuc{veri.ek}) & \sonuc{kopya.ic.pre.min} & \sonuc{kopya.ic.pre.med} & \sonuc{kopya.ic.pre.n} \\
+$\mathcal{D}_\mathrm{ext}$ (\sonuc{veri.dis}) & $\mathcal{D}_\mathrm{tr}$ & \sonuc{kopya.dis.tr.min} & \sonuc{kopya.dis.tr.med} & \sonuc{kopya.dis.tr.n} \\
+ & $\mathcal{D}_\mathrm{val}$ & \sonuc{kopya.dis.val.min} & \sonuc{kopya.dis.val.med} & \sonuc{kopya.dis.val.n} \\
+ & $\mathcal{D}_\mathrm{pre}$ & \sonuc{kopya.dis.pre.min} & \sonuc{kopya.dis.pre.med} & \sonuc{kopya.dis.pre.n} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Detection performance of the tool}
+\label{sec:res-tool}
+Table~\ref{tab:perf} gives the performance of the complete tool, in which caries come from the
+two-stage detector $M_2$ and root canal treatment from the separate 14-class detector. For caries,
+$\mathrm{AP}_{50}$ was \sonuc{car.ic.ap} (95\% confidence interval \sonuc{car.ic.alt}--\sonuc{car.ic.ust})
+on the internal test split and \sonuc{car.dis.ap} (\sonuc{car.dis.alt}--\sonuc{car.dis.ust}) on the
+external set. At the validation threshold, precision and recall were \sonuc{car.ic.p} and
+\sonuc{car.ic.r} internally and \sonuc{car.dis.p} and \sonuc{car.dis.r} externally. For root canal
+treatment, $\mathrm{AP}_{50}$ was \sonuc{end.ic.ap} (\sonuc{end.ic.alt}--\sonuc{end.ic.ust})
+internally and \sonuc{end.dis.ap} (\sonuc{end.dis.alt}--\sonuc{end.dis.ust}) externally. Across the
+four random subsets, the caries $\mathrm{AP}_{50}$ varied with a standard deviation of
+\sonuc{car.ic.kss} on the internal test split and \sonuc{car.dis.kss} on the external set.
+
+\begin{table}[!htbp]
+\caption{Detection performance of the complete tool at the thresholds chosen on the validation
+split. Caries from $M_2$, root canal treatment from the 14-class YOLO26m detector. $n$: reference
+boxes. CI: 95\% bootstrap confidence interval over radiographs (1000 samples). Subsets: mean
+$\pm$ standard deviation over four random subsets of radiographs. All values are unitless (0--1).}
+\label{tab:perf}
+\centering
+\footnotesize
+\begin{tabular}{@{}llrcccccc@{}}
+\toprule
+Finding & Test set & $n$ & $\mathrm{AP}_{50}$ & CI & $P$ & $R$ & $F_1$ & $\mathrm{AP}_{50}$ subsets \\
+\midrule
+Caries ($\tau = \sonuc{car.esik}$) & Internal & \sonuc{car.ic.n} & \sonuc{car.ic.ap} & \sonuc{car.ic.alt}--\sonuc{car.ic.ust} & \sonuc{car.ic.p} & \sonuc{car.ic.r} & \sonuc{car.ic.f1} & \sonuc{car.ic.kort} $\pm$ \sonuc{car.ic.kss} \\
+ & External & \sonuc{car.dis.n} & \sonuc{car.dis.ap} & \sonuc{car.dis.alt}--\sonuc{car.dis.ust} & \sonuc{car.dis.p} & \sonuc{car.dis.r} & \sonuc{car.dis.f1} & \sonuc{car.dis.kort} $\pm$ \sonuc{car.dis.kss} \\
+Root canal & Internal & \sonuc{end.ic.n} & \sonuc{end.ic.ap} & \sonuc{end.ic.alt}--\sonuc{end.ic.ust} & \sonuc{end.ic.p} & \sonuc{end.ic.r} & \sonuc{end.ic.f1} & \sonuc{end.ic.kort} $\pm$ \sonuc{end.ic.kss} \\
+treatment ($\tau = \sonuc{end.esik}$) & External & \sonuc{end.dis.n} & \sonuc{end.dis.ap} & \sonuc{end.dis.alt}--\sonuc{end.dis.ust} & \sonuc{end.dis.p} & \sonuc{end.dis.r} & \sonuc{end.dis.f1} & \sonuc{end.dis.kort} $\pm$ \sonuc{end.dis.kss} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Comparison of training strategies}
+\label{sec:res-paired}
+Table~\ref{tab:paired} and Figure~\ref{fig:paired} compare the caries detectors on the same
+radiographs. On the external set, $\mathrm{AP}_{50}$ was \sonuc{esl.dis.baseline} for the baseline
+$M_0$, \sonuc{esl.dis.karisik} for the mixed-stage detector $M_1$ and \sonuc{esl.dis.yontem} for
+the two-stage detector $M_2$\ifablasyonvar, and \sonuc{esl.dis.ablasyon} for the ablation detector
+$M_\mathrm{A}$\fi. $M_2$ exceeded $M_0$ by \sonuc{esl.dis.yb.fark} (\sonuc{esl.dis.yb.alt} to
+\sonuc{esl.dis.yb.ust}; $p$~\sonuc{esl.dis.yb.p}) and $M_1$ by \sonuc{esl.dis.yk.fark}
+(\sonuc{esl.dis.yk.alt} to \sonuc{esl.dis.yk.ust}; $p$~\sonuc{esl.dis.yk.p}). On the internal test
+split the values were \sonuc{esl.ic.baseline}, \sonuc{esl.ic.karisik} and \sonuc{esl.ic.yontem}%
+\ifablasyonvar{} and \sonuc{esl.ic.ablasyon}\fi; the difference $M_2 - M_0$ was
+\sonuc{esl.ic.yb.fark} (\sonuc{esl.ic.yb.alt} to \sonuc{esl.ic.yb.ust}; $p$~\sonuc{esl.ic.yb.p}),
+and $M_2$ exceeded $M_1$ by \sonuc{esl.ic.yk.fark} (\sonuc{esl.ic.yk.alt} to \sonuc{esl.ic.yk.ust};
+$p$~\sonuc{esl.ic.yk.p}). The mixed stage alone thus lowered caries $\mathrm{AP}_{50}$ on both test
+sets, most strongly on the external set, and the subsequent fine-tuning on $\mathcal{D}_\mathrm{tr}$
+more than recovered this loss.
+%% ABLASYON-YORUM: cümle sonuçların yönü görüldükten sonra yazıldı (aşağıdaki \ifablasyonvar bloğu).
 \ifablasyonvar
-\paragraph{Effect of the intermediate stage}
-Without the intermediate stage, $M_\mathrm{A}$ reached a caries $\mathrm{AP}_{50}$ of
-\sonuc{esl.dis.ablasyon} on the external set and \sonuc{esl.ic.ablasyon} on the internal test split.
-The paired difference $M_2 - M_\mathrm{A}$ was \sonuc{esl.dis.ya.fark} (95\% confidence interval
-\sonuc{esl.dis.ya.alt} to \sonuc{esl.dis.ya.ust}; $p$~\sonuc{esl.dis.ya.p}) on the external set and
-\sonuc{esl.ic.ya.fark} (\sonuc{esl.ic.ya.alt} to \sonuc{esl.ic.ya.ust}; $p$~\sonuc{esl.ic.ya.p}) on
-the internal test split. Compared with $M_0$, $M_\mathrm{A}$ differed by \sonuc{esl.dis.ab.fark}
-(\sonuc{esl.dis.ab.alt} to \sonuc{esl.dis.ab.ust}; $p$~\sonuc{esl.dis.ab.p}) on the external set.
+The ablation detector $M_\mathrm{A}$, fine-tuned from $M_0$ on $\mathcal{D}_\mathrm{tr}$ without the
+intermediate stage, reached \sonuc{esl.dis.ablasyon} on the external set. It exceeded $M_0$ by
+\sonuc{esl.dis.ab.fark} (\sonuc{esl.dis.ab.alt} to \sonuc{esl.dis.ab.ust}; $p$~\sonuc{esl.dis.ab.p}),
+whereas $M_2$ and $M_\mathrm{A}$ did not differ clearly (\sonuc{esl.dis.ya.fark}; \sonuc{esl.dis.ya.alt}
+to \sonuc{esl.dis.ya.ust}; $p$~\sonuc{esl.dis.ya.p}). On the internal test split, $M_\mathrm{A}$ reached
+\sonuc{esl.ic.ablasyon}; its difference from $M_0$ was \sonuc{esl.ic.ab.fark} (\sonuc{esl.ic.ab.alt} to
+\sonuc{esl.ic.ab.ust}; $p$~\sonuc{esl.ic.ab.p}) and that of $M_2$ from $M_\mathrm{A}$ was
+\sonuc{esl.ic.ya.fark} (\sonuc{esl.ic.ya.alt} to \sonuc{esl.ic.ya.ust}; $p$~\sonuc{esl.ic.ya.p}).
 \fi
 
+\begin{table}[!htbp]
+\caption{Caries $\mathrm{AP}_{50}$ of the training strategies on the same radiographs and paired
+bootstrap differences ($B = \sonuc{esl.B}$; 95\% confidence interval; two-sided $p$). Internal:
+$\mathcal{D}_\mathrm{te}$, \sonuc{veri.test} radiographs, \sonuc{car.ic.n} caries boxes. External:
+$\mathcal{D}_\mathrm{ext}$, \sonuc{veri.dis} radiographs, \sonuc{car.dis.n} caries boxes.}
+\label{tab:paired}
+\centering
+\footnotesize
+\begin{tabular}{@{}lcc@{}}
+\toprule
+ & Internal test & External set \\
+\midrule
+$M_0$ baseline (14 classes, $\mathcal{D}_\mathrm{tr}$) & \sonuc{esl.ic.baseline} & \sonuc{esl.dis.baseline} \\
+$M_1$ mixed stage ($\mathcal{D}_\mathrm{tr} \cup \mathcal{D}_\mathrm{pre}$) & \sonuc{esl.ic.karisik} & \sonuc{esl.dis.karisik} \\
+$M_2$ two-stage ($M_1$ fine-tuned on $\mathcal{D}_\mathrm{tr}$) & \sonuc{esl.ic.yontem} & \sonuc{esl.dis.yontem} \\
+\ifablasyonvar $M_\mathrm{A}$ ablation ($M_0$ fine-tuned on $\mathcal{D}_\mathrm{tr}$) & \sonuc{esl.ic.ablasyon} & \sonuc{esl.dis.ablasyon} \\ \fi
+\midrule
+$M_2 - M_0$ & \sonuc{esl.ic.yb.fark} (\sonuc{esl.ic.yb.alt}, \sonuc{esl.ic.yb.ust}); $p$~\sonuc{esl.ic.yb.p} & \sonuc{esl.dis.yb.fark} (\sonuc{esl.dis.yb.alt}, \sonuc{esl.dis.yb.ust}); $p$~\sonuc{esl.dis.yb.p} \\
+$M_2 - M_1$ & \sonuc{esl.ic.yk.fark} (\sonuc{esl.ic.yk.alt}, \sonuc{esl.ic.yk.ust}); $p$~\sonuc{esl.ic.yk.p} & \sonuc{esl.dis.yk.fark} (\sonuc{esl.dis.yk.alt}, \sonuc{esl.dis.yk.ust}); $p$~\sonuc{esl.dis.yk.p} \\
+\ifablasyonvar
+$M_2 - M_\mathrm{A}$ & \sonuc{esl.ic.ya.fark} (\sonuc{esl.ic.ya.alt}, \sonuc{esl.ic.ya.ust}); $p$~\sonuc{esl.ic.ya.p} & \sonuc{esl.dis.ya.fark} (\sonuc{esl.dis.ya.alt}, \sonuc{esl.dis.ya.ust}); $p$~\sonuc{esl.dis.ya.p} \\
+$M_\mathrm{A} - M_0$ & \sonuc{esl.ic.ab.fark} (\sonuc{esl.ic.ab.alt}, \sonuc{esl.ic.ab.ust}); $p$~\sonuc{esl.ic.ab.p} & \sonuc{esl.dis.ab.fark} (\sonuc{esl.dis.ab.alt}, \sonuc{esl.dis.ab.ust}); $p$~\sonuc{esl.dis.ab.p} \\
+\fi
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\linewidth]{Figure_2.pdf}
+\caption{Caries detection of the training strategies on the same radiographs. (a) $\mathrm{AP}_{50}$
+of each detector on the internal test split (circles, \sonuc{veri.test} radiographs) and the
+external set (squares, \sonuc{veri.dis} radiographs). (b) Paired bootstrap differences in
+$\mathrm{AP}_{50}$ with 95\% confidence intervals ($B = \sonuc{esl.B}$); the dashed line marks no
+difference. Drawn by \texttt{sekil\_uret.py} from \texttt{eslesmis\_test.json}.}
+\label{fig:paired}
+\end{figure}
+
+\subsection{Comparison with the published detector on the same data}
+\label{sec:res-lit}
+Mure\c{s}anu et al.~\cite{Muresanu2024} reported precision and recall per condition for one YOLOv8
+detector on the same internal test split and external set; they did not report $\mathrm{AP}_{50}$
+per condition or the confidence threshold behind these values. Table~\ref{tab:lit} places their
+values next to ours. On the external set, the tool had higher precision and lower recall than the
+published detector for both caries and root canal treatment. Because the thresholds differ and
+precision and recall trade against each other, the table does not show that either detector is
+better.
+
+\begin{table}[!htbp]
+\caption{Precision ($P$) and recall ($R$) on the same test sets as the published detector of
+Mure\c{s}anu et al.~\cite{Muresanu2024} (their Tables~2 and~3). Not directly comparable: their
+confidence threshold is not reported, ours was chosen on the validation split.}
+\label{tab:lit}
+\centering
+\footnotesize
+\begin{tabular}{@{}llcccc@{}}
+\toprule
+ & & \multicolumn{2}{c}{YOLOv8~\cite{Muresanu2024}} & \multicolumn{2}{c}{This work} \\
+\cmidrule(lr){3-4}\cmidrule(l){5-6}
+Finding & Test set & $P$ & $R$ & $P$ & $R$ \\
+\midrule
+Caries & Internal & 0.626 & 0.511 & \sonuc{car.ic.p} & \sonuc{car.ic.r} \\
+ & External & 0.466 & 0.439 & \sonuc{car.dis.p} & \sonuc{car.dis.r} \\
+Root canal treatment & Internal & 0.879 & 0.899 & \sonuc{end.ic.p} & \sonuc{end.ic.r} \\
+ & External & 0.734 & 0.777 & \sonuc{end.dis.p} & \sonuc{end.dis.r} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
 %% ---------------------------------------------------------------------------
-%% 4 DISCUSSION  (HAFTA 4-B) -- YORUM ALİ'NİNDİR: önce kendi notların, sohbet yalnız İngilizceye çevirir.
+%% 4 DISCUSSION  (10 Ara 2026; hocanın yazım istemi Adım 3). Ali'nin isteğiyle sohbet tarafından taslak olarak yazıldı;
+%%   açıklama önerileri "may/possible" diye yazıldı, hiçbiri test edilmedi. [KONTROL]: Ali her yorumu kendi görüşüyle karşılaştırmalı.
 %% ---------------------------------------------------------------------------
 \section{Discussion}
 \label{sec:discussion}
-\emph{(To be written in week 4.)}
+
+%% 10 Ara 2026: ablasyon sonucu (M2 - MA = 0,010, p = 0,56) ana iddiayı değiştirdi; giriş paragrafı buna göre yeniden yazıldı.
+In this study, a caries detector fine-tuned on the original training split detected caries better
+in clinics not seen during training than the 14-condition baseline from which it started, and an
+intermediate training stage with panoramic radiographs from other centres added no measurable
+gain. The two-stage detector reached a caries $\mathrm{AP}_{50}$ of \sonuc{esl.dis.yontem} on the
+external set, \sonuc{esl.dis.yb.fark} above the baseline, but the ablation detector, which skipped
+the intermediate stage, reached \sonuc{esl.dis.ablasyon}; the difference between the two
+(\sonuc{esl.dis.ya.fark}; \sonuc{esl.dis.ya.alt} to \sonuc{esl.dis.ya.ust}) is compatible with no
+effect of the intermediate stage. When the radiographs from other centres remained in the final
+training set, external caries $\mathrm{AP}_{50}$ fell to \sonuc{esl.dis.karisik}. On the internal
+test split none of the fine-tuned detectors differed clearly from the baseline.
+
+The low value of the mixed-stage detector has several possible explanations, none of which was
+tested here. First, $\mathcal{D}_\mathrm{pre}$ was annotated by other groups~\cite{Hamamci2023,Chen2025},
+whose definition of a caries box need not match that of the evaluation data, and it contributed
+more caries boxes (\sonuc{ek.car}) than $\mathcal{D}_\mathrm{tr}$ (\sonuc{car.egitim}). After the
+mixed stage the detector may thus have followed the annotation style of the other sources. The
+drop on the internal test split (\sonuc{esl.ic.karisik} against \sonuc{esl.ic.baseline}) supports
+a difference in labels rather than in images, since the internal test radiographs come from the
+same source as $\mathcal{D}_\mathrm{tr}$. Second, the internal and external sets were released
+together in one data set~\cite{Muresanu2025data}; if they share one annotation protocol, the
+evaluation rewards agreement with that protocol, which the final fine-tuning restores. Third, the
+\sonuc{ek.etiketsiz} radiographs without label files were treated as images without findings, but
+they are few compared with the \sonuc{veri.ek} radiographs of the stage.
+%% ABLASYON-TARTISMA: aşağıdaki blok ablasyon sonucunun yönüne göre yazıldı.
+\ifablasyonvar
+The ablation locates the external gain over the baseline in the final fine-tuning rather than in
+the radiographs from other centres: $M_\mathrm{A}$ exceeded $M_0$ by \sonuc{esl.dis.ab.fark}
+without ever seeing them. This version of the study cannot tell which part of that fine-tuning
+matters. $M_\mathrm{A}$ differs from $M_0$ both in having a detection head for three classes instead
+of \sonuc{veri.sinif} and in 20 further epochs on $\mathcal{D}_\mathrm{tr}$, and either may explain
+the gain. In contrast to reports in which domain-specific pre-training helped~\cite{Mei2022,Gururangan2020},
+the intermediate stage gave no clear benefit here. Possible reasons, again untested, are the
+annotation mismatch discussed above, the short stage of 15 epochs and the incomplete download of
+the other-source collection.
+\else
+Whether the gain of $M_2$ over $M_0$ comes from the intermediate stage or from the additional
+fine-tuning of a three-class detector was not tested in this version.
+\fi
+
+These observations agree with earlier reports that dental detectors lose accuracy outside their
+training centre~\cite{Krois2021,Muresanu2024}. Unlike adding labelled radiographs from the target
+centre~\cite{Krois2021} or federated training across institutions~\cite{Rubak2026}, neither
+$M_\mathrm{A}$ nor $M_2$ needs labels from the clinic in which the tool is used.
+
+For the educational use that motivated this work, the absolute values matter more than the
+differences between models. On the external set the tool marked fewer than half of the reference
+caries boxes at the chosen threshold (recall \sonuc{car.dis.r}), while about half of its caries
+markings matched a reference box (precision \sonuc{car.dis.p}). Its caries markings therefore
+cannot serve as an answer key for students and can at most point to regions worth a second look.
+Root canal treatment, a high-contrast finding, was detected far more reliably
+($\mathrm{AP}_{50}$ \sonuc{end.dis.ap} externally). Compared with the published detector on the
+same data~\cite{Muresanu2024}, the tool favoured precision over recall (Table~\ref{tab:lit}); which
+balance is better for feedback to students is an educational question that this study did not
+address.
 
 \subsection{Limitations}
 \label{sec:limits}
-%% Şimdiden bilinenler: hasta kimliği yok (kayıt bazlı bölme); test setleri küçük (100 ve 180); tek etiket kaynağı;
-%% iddia 4 (ara aşama mı, fazladan ince ayar mı) için ablasyon henüz yapılmadı; okuyucu çalışması yapılmadı.
-\emph{(To be written in week 4.)}
+The released data contain no patient identifier, so the splits are by record; the near-duplicate
+check excludes identical or nearly identical images but not different radiographs of the same
+patient. The test sets are small (\sonuc{veri.test} and \sonuc{veri.dis} radiographs with
+\sonuc{car.ic.n} and \sonuc{car.dis.n} caries boxes), which is reflected in the wide confidence
+intervals and in the spread over subsets of the internal test split (standard deviation
+\sonuc{car.ic.kss}). The reference boxes come from one annotation source and were not confirmed by
+clinical examination or other imaging. Each detector was trained once with one seed, so the
+variation due to training randomness is not included in the intervals; a difference as small as
+that between $M_2$ and $M_\mathrm{A}$ may lie within this variation. The comparison of
+$M_\mathrm{A}$ with $M_0$ does not separate the effect of reducing the classes from that of the
+additional epochs. Only \sonuc{veri.ek} of the
+\sonuc{ek.toplam} training radiographs of the other-source collection were downloaded, and whether
+this subset is representative was not checked. The choice of the epochs, the input size and the
+near-duplicate limit has no written justification beyond common practice
+(Table~\ref{tab:params}). Finally, no student used the tool in this study, so its educational
+benefit remains untested.
 
+%% ---------------------------------------------------------------------------
+%% 5 CONCLUSION (hocanın yazım istemi Adım 5)
+%% ---------------------------------------------------------------------------
 \section{Conclusion}
 \label{sec:conclusion}
-\emph{(To be written in week 4.)}
+On a public panoramic data set with an external set from other clinics, fine-tuning a caries
+detector on the original training data improved caries detection in unseen clinics over the
+14-condition baseline, whether or not an intermediate stage with radiographs from other centres
+came first. The intermediate stage added no measurable gain, and keeping those radiographs in the
+final training set markedly worsened detection. No near-duplicates between test and training
+radiographs were found, and all comparisons were paired on the same radiographs.
+\ifablasyonvar In this setting, adding public radiographs from other centres, which carry their own
+annotation conventions, did not improve caries detection in new clinics. \else The contribution of the intermediate stage itself remains to be
+separated from that of the additional fine-tuning. \fi
+Caries detection in unseen clinics remained moderate, so the tool's caries markings are suited at
+most as prompts for a second look, not as an answer key. Future work should repeat training with
+several seeds, separate the effect of class reduction from that of additional epochs, test the approach on radiographs from further clinics and devices with patient-level
+splits, and measure in a reader study with dental students whether such feedback improves their
+caries detection.

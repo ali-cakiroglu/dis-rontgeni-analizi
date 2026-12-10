@@ -11,6 +11,10 @@
     "yontem": [
       "weights\\yolo26m.pt",
       "yedek_calisan_surum\\curuk2.pt"
+    ],
+    "ablasyon": [
+      "weights\\best_yolo26s.pt",
+      "weights\\ablasyon.pt"
     ]
   },
   "B": 2000,
@@ -21,7 +25,8 @@
       "AP50": {
         "baseline": 0.4865089626068339,
         "karisik": 0.37002591660201645,
-        "yontem": 0.4794357937373448
+        "yontem": 0.4794357937373448,
+        "ablasyon": 0.486204250059851
       },
       "karsilastirma": {
         "yontem-baseline": {
@@ -43,6 +48,26 @@
           "p_tek_yonlu": 0.006,
           "p_cift_yonlu": 0.012,
           "gecerli_yineleme": 2000
+        },
+        "yontem-ablasyon": {
+          "fark": -0.006768456322506222,
+          "GA95": [
+            -0.06129392295522223,
+            0.05128839443329735
+          ],
+          "p_tek_yonlu": 0.591,
+          "p_cift_yonlu": 0.818,
+          "gecerli_yineleme": 2000
+        },
+        "ablasyon-baseline": {
+          "fark": -0.0003047125469828882,
+          "GA95": [
+            -0.057609650232494834,
+            0.04920871071772936
+          ],
+          "p_tek_yonlu": 0.4855,
+          "p_cift_yonlu": 0.971,
+          "gecerli_yineleme": 2000
         }
       }
     },
@@ -51,7 +76,8 @@
       "AP50": {
         "baseline": 0.3228763093056144,
         "karisik": 0.0738326590823345,
-        "yontem": 0.39470149510351205
+        "yontem": 0.39470149510351205,
+        "ablasyon": 0.38430077735259516
       },
       "karsilastirma": {
         "yontem-baseline": {
@@ -72,6 +98,26 @@
           ],
           "p_tek_yonlu": 0.0,
           "p_cift_yonlu": 0.0,
+          "gecerli_yineleme": 2000
+        },
+        "yontem-ablasyon": {
+          "fark": 0.010400717750916888,
+          "GA95": [
+            -0.027772324799833253,
+            0.045261658728623734
+          ],
+          "p_tek_yonlu": 0.28,
+          "p_cift_yonlu": 0.56,
+          "gecerli_yineleme": 2000
+        },
+        "ablasyon-baseline": {
+          "fark": 0.06142446804698076,
+          "GA95": [
+            0.006785911099734263,
+            0.11178890468492274
+          ],
+          "p_tek_yonlu": 0.01,
+          "p_cift_yonlu": 0.02,
           "gecerli_yineleme": 2000
         }
       }
