@@ -62,26 +62,26 @@
 %% DMFR: en çok 250 kelime, kısaltma ve atıf yok, beş alt başlık; sayılar \sonuc ile.
 %% 10 Ara 2026 yeniden yazıldı: amaç tek soruya indirildi, yöntem adımları sırayla, sonuçta birincil ölçüt
 %%   (dış set çürük) + p değerleri, sonuç cümlesi yalnız ölçülene dayanıyor (ablasyon yapılmadı).
-\textbf{Objectives:} To test whether panoramic radiographs from other centres, used only in an
+\noindent\textbf{Objectives:} To test whether panoramic radiographs from other centres, used only in an
 intermediate training stage, improve caries detection in clinics not seen during training.
-\textbf{Methods:} A public data set of \sonuc{veri.kayit} labelled panoramic radiographs and an
+\par\smallskip\noindent\textbf{Methods:} A public data set of \sonuc{veri.kayit} labelled panoramic radiographs and an
 external set of \sonuc{veri.dis} radiographs from other clinics were used. A detector initialised
 from a baseline model for \sonuc{veri.sinif} conditions was trained for 15 epochs on the training
 split plus \sonuc{veri.ek} radiographs from other centres (mixed stage), then fine-tuned for
 20 epochs on the training split alone (two-stage model). Thresholds were set on the
 validation split. Average precision at an overlap of 0.5 was reported with bootstrap 95\% confidence
 intervals; models were compared by paired bootstrap.
-\textbf{Results:} No test radiograph was a near-duplicate of a training radiograph. On the external set, caries average precision was
+\par\smallskip\noindent\textbf{Results:} No test radiograph was a near-duplicate of a training radiograph. On the external set, caries average precision was
 \sonuc{car.dis.ap} (95\% confidence interval \sonuc{car.dis.alt}--\sonuc{car.dis.ust}) for the
 two-stage model, \sonuc{esl.dis.baseline} for the baseline and \sonuc{esl.dis.karisik} after the
 mixed stage; the paired difference from the baseline was \sonuc{esl.dis.yb.fark}
 (\sonuc{esl.dis.yb.alt}--\sonuc{esl.dis.yb.ust}; $p$~\sonuc{esl.dis.yb.p}). On the internal test
 split the difference was \sonuc{esl.ic.yb.fark} (\sonuc{esl.ic.yb.alt} to \sonuc{esl.ic.yb.ust};
 $p$~\sonuc{esl.ic.yb.p}).
-\textbf{Conclusions:} Using radiographs from other centres only before final fine-tuning on the
+\par\smallskip\noindent\textbf{Conclusions:} Using radiographs from other centres only before final fine-tuning on the
 original data was associated with better caries detection in other clinics without internal loss.
 \ifablasyonvar\textbf{[KONTROL: ablasyon sonucuna göre bu cümle yeniden yazılacak; Results'taki $M_2-M_\mathrm{A}$ farkı]}\else Whether the intermediate stage itself causes the gain was not tested.\fi
-\textbf{Advances in knowledge:} Radiographs from other centres were associated with lower
+\par\smallskip\noindent\textbf{Advances in knowledge:} Radiographs from other centres were associated with lower
 external caries detection when kept in the last training stage, but with higher detection when
 followed by fine-tuning on the original data.
 \end{abstract}
