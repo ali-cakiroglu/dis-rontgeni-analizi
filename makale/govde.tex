@@ -79,7 +79,8 @@ The closest published work is that of Mure\c{s}anu et al.~\cite{Muresanu2024}: w
 set, its training, validation and test splits and its external validation set from other clinics
 without change. We add radiographs from other public sources used only in an intermediate training
 stage, a hash-based check for near-duplicate images, operating thresholds fixed on the validation
-split and a paired bootstrap comparison with a single-model baseline.
+split, a paired bootstrap comparison with a single-model baseline and an ablation without the
+intermediate stage.
 
 The contributions of this study are:
 \begin{itemize}
@@ -122,7 +123,7 @@ setting used.
   \node[kutu, below=of tr] (s1) {Stage 1: train on $\mathcal{D}_\mathrm{tr} \cup \mathcal{D}_\mathrm{pre}$\\ 15 epochs $\rightarrow M_1$};
   \node[kutu, below=of s1] (s2) {Stage 2: fine-tune on $\mathcal{D}_\mathrm{tr}$ only\\ 20 epochs $\rightarrow M_2$};
   \node[kutu, below=of s2] (tau) {Threshold $\tau$ chosen on $\mathcal{D}_\mathrm{val}$ (maximum $F_1$)};
-  \node[kutu, below=of tau] (ev) {$\mathcal{D}_\mathrm{te}$ and $\mathcal{D}_\mathrm{ext}$: $\mathrm{AP}_{50}$, $P$, $R$, $F_1$;\\ bootstrap intervals; paired comparison of $M_2$ with $M_0$ and $M_1$};
+  \node[kutu, below=of tau] (ev) {$\mathcal{D}_\mathrm{te}$ and $\mathcal{D}_\mathrm{ext}$: $\mathrm{AP}_{50}$, $P$, $R$, $F_1$;\\ bootstrap intervals; paired comparisons of $M_0$, $M_1$, $M_2$, $M_\mathrm{A}$};
   \node[kutu, right=of ev] (leak) {Near-duplicate check: $h(I)$, $d_\mathrm{H} \le 10$ against $\mathcal{D}_\mathrm{tr}$, $\mathcal{D}_\mathrm{val}$, $\mathcal{D}_\mathrm{pre}$};
   \draw[-latex] (tr) -- (s1);
   \draw[-latex] (pre) |- (s1);
@@ -248,12 +249,13 @@ dental research~\cite{Schwendicke2021}; reporting items of STARD~\cite{Bossuyt20
 where they fit a detection task.
 
 \begin{algorithm}[!htbp]
-\caption{Two-stage training and evaluation of the caries detector}
+\caption{Two-stage training, ablation and evaluation of the caries detectors}
 \label{alg:egitim}
 \begin{algorithmic}[1]
 \Require $\mathcal{D}_\mathrm{tr}$, $\mathcal{D}_\mathrm{val}$, $\mathcal{D}_\mathrm{te}$, $\mathcal{D}_\mathrm{ext}$, $\mathcal{D}_\mathrm{pre}$; weights of $M_0$
 \State $M_1 \gets$ train three-class detector on $\mathcal{D}_\mathrm{tr} \cup \mathcal{D}_\mathrm{pre}$ for 15 epochs \Comment{stage 1}
 \State $M_2 \gets$ fine-tune $M_1$ on $\mathcal{D}_\mathrm{tr}$ for 20 epochs \Comment{stage 2}
+\State $M_\mathrm{A} \gets$ fine-tune three-class detector from $M_0$ on $\mathcal{D}_\mathrm{tr}$ for 20 epochs \Comment{ablation}
 \For{each test radiograph $I \in \mathcal{D}_\mathrm{te} \cup \mathcal{D}_\mathrm{ext}$}
   \State flag $I$ if $d_\mathrm{H}(h(I), h(J)) \le 10$ for any $J \in \mathcal{D}_\mathrm{tr} \cup \mathcal{D}_\mathrm{val} \cup \mathcal{D}_\mathrm{pre}$
 \EndFor
@@ -421,13 +423,12 @@ treatment ($\tau = \sonuc{end.esik}$) & External & \sonuc{end.dis.n} & \sonuc{en
 \label{sec:res-paired}
 Table~\ref{tab:paired} and Figure~\ref{fig:paired} compare the caries detectors on the same
 radiographs. On the external set, $\mathrm{AP}_{50}$ was \sonuc{esl.dis.baseline} for the baseline
-$M_0$, \sonuc{esl.dis.karisik} for the mixed-stage detector $M_1$ and \sonuc{esl.dis.yontem} for
-the two-stage detector $M_2$\ifablasyonvar, and \sonuc{esl.dis.ablasyon} for the ablation detector
-$M_\mathrm{A}$\fi. $M_2$ exceeded $M_0$ by \sonuc{esl.dis.yb.fark} (\sonuc{esl.dis.yb.alt} to
+$M_0$, \sonuc{esl.dis.karisik} for the mixed-stage detector $M_1$, \sonuc{esl.dis.yontem} for
+the two-stage detector $M_2$ and \sonuc{esl.dis.ablasyon} for the ablation detector $M_\mathrm{A}$. $M_2$ exceeded $M_0$ by \sonuc{esl.dis.yb.fark} (\sonuc{esl.dis.yb.alt} to
 \sonuc{esl.dis.yb.ust}; $p$~\sonuc{esl.dis.yb.p}) and $M_1$ by \sonuc{esl.dis.yk.fark}
 (\sonuc{esl.dis.yk.alt} to \sonuc{esl.dis.yk.ust}; $p$~\sonuc{esl.dis.yk.p}). On the internal test
-split the values were \sonuc{esl.ic.baseline}, \sonuc{esl.ic.karisik} and \sonuc{esl.ic.yontem}%
-\ifablasyonvar{} and \sonuc{esl.ic.ablasyon}\fi; the difference $M_2 - M_0$ was
+split the values were \sonuc{esl.ic.baseline}, \sonuc{esl.ic.karisik}, \sonuc{esl.ic.yontem} and
+\sonuc{esl.ic.ablasyon}, respectively; the difference $M_2 - M_0$ was
 \sonuc{esl.ic.yb.fark} (\sonuc{esl.ic.yb.alt} to \sonuc{esl.ic.yb.ust}; $p$~\sonuc{esl.ic.yb.p}),
 and $M_2$ exceeded $M_1$ by \sonuc{esl.ic.yk.fark} (\sonuc{esl.ic.yk.alt} to \sonuc{esl.ic.yk.ust};
 $p$~\sonuc{esl.ic.yk.p}). The mixed stage alone thus lowered caries $\mathrm{AP}_{50}$ on both test
@@ -554,7 +555,7 @@ they are few compared with the \sonuc{veri.ek} radiographs of the stage.
 \ifablasyonvar
 The ablation locates the external gain over the baseline in the final fine-tuning rather than in
 the radiographs from other centres: $M_\mathrm{A}$ exceeded $M_0$ by \sonuc{esl.dis.ab.fark}
-without ever seeing them. This version of the study cannot tell which part of that fine-tuning
+without ever seeing them. This study cannot tell which part of that fine-tuning
 matters. $M_\mathrm{A}$ differs from $M_0$ both in having a detection head for three classes instead
 of \sonuc{veri.sinif} and in 20 further epochs on $\mathcal{D}_\mathrm{tr}$, and either may explain
 the gain. In contrast to reports in which domain-specific pre-training helped~\cite{Mei2022,Gururangan2020},
