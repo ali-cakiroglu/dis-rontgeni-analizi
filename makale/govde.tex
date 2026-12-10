@@ -213,7 +213,7 @@ library (Table~\ref{tab:params}).
 
 \emph{Baseline ($M_0$).} A YOLO26s detector initialised from the library's pre-trained weights
 was trained on $\mathcal{D}_\mathrm{tr}$ for all \sonuc{veri.sinif} conditions; the checkpoint with
-the highest validation fitness after 33 epochs was kept, and its caries boxes form the baseline.
+the highest validation fitness (epoch 33 of 74) was kept, and its caries boxes form the baseline.
 %% Kanıt (8 Aralık 2026): best_yolo26s.pt'nin kaydında epoch=32 (0'dan sayılır), best_fitness 0,22344 = 33. epok;
 %% Ultralytics val ile yeniden ölçüldü: dış CAR 0,3199, test 0,4857 = weights/metrics_1024.json'daki best.pt (0,3198/0,4857).
 
@@ -319,8 +319,10 @@ Setting & Value & Reason \\
 \midrule
 Input size & 1024 pixels (long side) & \textbf{[GEREKÇE YOK]} \\
 Batch size & 4 (YOLO26s), 2 (YOLO26m) & GPU memory \textbf{[KONTROL]} \\
-Epochs & $M_0$: up to 100, patience 30; stage 1: 15, patience 6; stage 2: 20, patience 8;\ifablasyonvar{} ablation: 20, patience 8;\fi{} YOLO26m: 40, patience 12 & \textbf{[GEREKÇE YOK]} \\
-Optimiser and learning rate & library ``auto'' optimiser; initial rate 0.01, final factor 0.01, momentum 0.937, weight decay 0.0005, warm-up 3 epochs & default \\
+Epochs & $M_0$: 74 run (limit 100, patience 30; best at 33) \textbf{[KONTROL: eğitim bir kez sürdürüldü]}; stage 1: 15, patience 6; stage 2: 20, patience 8;\ifablasyonvar{} ablation: 20, patience 8;\fi{} YOLO26m: 40, patience 12 & \textbf{[GEREKÇE YOK]} \\
+%% 10 Ara 2026 düzeltme: "auto" lr0=0.01 ve momentum 0.937'yi YOK SAYAR (ablasyon günlüğü: AdamW(lr=0.001429, momentum=0.9)).
+%%   14 sınıf için 0.000556 proje belgesinde (proje_panoramik_yolo.md) yazılı; aşama 1/2 ve YOLO26m günlüğü saklanmadı -> [KONTROL].
+Optimiser and learning rate & library ``auto'' setting, which ignores the initial rate and momentum and selected AdamW (momentum 0.9): learning rate 0.000556 (14 classes) and 0.001429 (three classes); final factor 0.01, weight decay 0.0005, warm-up 3 epochs \textbf{[KONTROL: aşama 1, 2 ve YOLO26m günlüğü yok]} & default \\
 Augmentation & HSV 0.015/0.7/0.4, translation 0.1, scale 0.5, horizontal flip 0.5, mosaic 1.0 (off in last 10 epochs), no rotation or vertical flip & default \\
 Mixed precision; training seed & on; 0 & default \\
 Matching and scoring & $\mathrm{IoU} \ge 0.5$; $s \ge 0.01$; $\mathrm{AP}_{50}$ by Eq.~\eqref{eq:ap} on 101 recall points & common detection convention \\
