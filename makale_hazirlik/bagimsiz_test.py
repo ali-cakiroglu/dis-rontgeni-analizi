@@ -167,15 +167,20 @@ def main():
                 f_k.append(prf(gg, tt, esik)[2])
             # önyükleme
             br = np.random.default_rng(TOHUM)
-            boot = []
+            boot, boot_p, boot_r = [], [], []
             for _ in range(1000):
                 ornek = br.integers(0, n, n)
                 gg, tt = kayitlar(v, code, ornek)
                 if gg:
                     boot.append(ap50(gg, tt))
+                    bp, brr, _ = prf(gg, tt, esik)   # aynı örnekte, doğrulamada seçilen eşikte
+                    boot_p.append(bp)
+                    boot_r.append(brr)
             alt, ust = np.percentile(boot, [2.5, 97.5])
             cs[bolum] = {"roentgen": n, "gercek": g, "P": p, "R": r, "F1": f, "AP50": ap,
                          "AP50_guven_araligi_95": [float(alt), float(ust)],
+                         "P_guven_araligi_95": [float(x) for x in np.percentile(boot_p, [2.5, 97.5])],
+                         "R_guven_araligi_95": [float(x) for x in np.percentile(boot_r, [2.5, 97.5])],
                          "alt_kume_AP50": ap_k, "alt_kume_F1": f_k,
                          "AP50_ort": statistics.mean(ap_k), "AP50_sapma": statistics.stdev(ap_k),
                          "F1_ort": statistics.mean(f_k), "F1_sapma": statistics.stdev(f_k)}
@@ -186,7 +191,7 @@ def main():
                   f"{statistics.stdev(f_k):.3f}")
         sonuc["siniflar"][code] = cs
 
-    yol = BURASI / "bagimsiz_test.json"
+    yol = BURASI / (sys.argv[1] if len(sys.argv) > 1 else "bagimsiz_test.json")
     yol.write_text(json.dumps(sonuc, indent=2, ensure_ascii=False), encoding="utf-8")
     print(f"\nKaydedildi: {yol}")
 

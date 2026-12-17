@@ -97,6 +97,10 @@ if os.path.exists(bj):
                       f'{ad}.{kisa}.kort': f3(v['AP50_ort']), f'{ad}.{kisa}.kss': f3(v['AP50_sapma']),
                       f'{ad}.{kisa}.n': v['gercek'], f'{ad}.{kisa}.f1ort': f3(v['F1_ort']),
                       f'{ad}.{kisa}.f1ss': f3(v['F1_sapma'])})
+            for m in ('P', 'R'):   # 17 Ara 2026: DMFR kesinlik/duyarlılık için %95 GA istiyor
+                if f'{m}_guven_araligi_95' in v:
+                    S.update({f'{ad}.{kisa}.{m.lower()}alt': f3(v[f'{m}_guven_araligi_95'][0]),
+                              f'{ad}.{kisa}.{m.lower()}ust': f3(v[f'{m}_guven_araligi_95'][1])})
 ej = os.path.join(HAZIRLIK, 'eslesmis_test.json')
 if os.path.exists(ej):
     E = json.load(open(ej, encoding='utf-8'))

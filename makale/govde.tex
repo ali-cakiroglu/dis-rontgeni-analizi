@@ -347,19 +347,25 @@ four random subsets, the caries $\mathrm{AP}_{50}$ varied with a standard deviat
 \sonuc{car.ic.kss} on the internal test split and \sonuc{car.dis.kss} on the external set.
 
 \begin{table}[!htbp]
-\caption{Detection performance of the complete tool on the test sets.}
+\caption{Detection performance of the complete tool on the test sets (bootstrap 95\% CI; $P$ and $R$ at the validation threshold $\tau$).}
 \label{tab:perf}
 \centering
 \scriptsize
-\setlength{\tabcolsep}{3.5pt}
-\begin{tabular}{@{}llrcccccc@{}}
+\setlength{\tabcolsep}{2pt}
+\begin{tabular}{@{}llrccccc@{}}
 \toprule
-Finding & Test set & Boxes & $\mathrm{AP}_{50}$ & 95\% CI & $P$ & $R$ & $F_1$ & Subsets (mean $\pm$ SD) \\
+Finding & Test set & Boxes & $\mathrm{AP}_{50}$ & $P$ & $R$ & $F_1$ & $\mathrm{AP}_{50}$ of subsets \\
+ & & & (95\% CI) & (95\% CI) & (95\% CI) & & (mean $\pm$ SD) \\
 \midrule
-Caries & Internal & \sonuc{car.ic.n} & \sonuc{car.ic.ap} & \sonuc{car.ic.alt}--\sonuc{car.ic.ust} & \sonuc{car.ic.p} & \sonuc{car.ic.r} & \sonuc{car.ic.f1} & \sonuc{car.ic.kort} $\pm$ \sonuc{car.ic.kss} \\
-($\tau = \sonuc{car.esik}$) & External & \sonuc{car.dis.n} & \sonuc{car.dis.ap} & \sonuc{car.dis.alt}--\sonuc{car.dis.ust} & \sonuc{car.dis.p} & \sonuc{car.dis.r} & \sonuc{car.dis.f1} & \sonuc{car.dis.kort} $\pm$ \sonuc{car.dis.kss} \\
-Root canal & Internal & \sonuc{end.ic.n} & \sonuc{end.ic.ap} & \sonuc{end.ic.alt}--\sonuc{end.ic.ust} & \sonuc{end.ic.p} & \sonuc{end.ic.r} & \sonuc{end.ic.f1} & \sonuc{end.ic.kort} $\pm$ \sonuc{end.ic.kss} \\
-treatment ($\tau = \sonuc{end.esik}$) & External & \sonuc{end.dis.n} & \sonuc{end.dis.ap} & \sonuc{end.dis.alt}--\sonuc{end.dis.ust} & \sonuc{end.dis.p} & \sonuc{end.dis.r} & \sonuc{end.dis.f1} & \sonuc{end.dis.kort} $\pm$ \sonuc{end.dis.kss} \\
+Caries & Internal & \sonuc{car.ic.n} & \sonuc{car.ic.ap} & \sonuc{car.ic.p} & \sonuc{car.ic.r} & \sonuc{car.ic.f1} & \sonuc{car.ic.kort} $\pm$ \sonuc{car.ic.kss} \\
+ & & & (\sonuc{car.ic.alt}--\sonuc{car.ic.ust}) & (\sonuc{car.ic.palt}--\sonuc{car.ic.pust}) & (\sonuc{car.ic.ralt}--\sonuc{car.ic.rust}) & & \\
+($\tau = \sonuc{car.esik}$) & External & \sonuc{car.dis.n} & \sonuc{car.dis.ap} & \sonuc{car.dis.p} & \sonuc{car.dis.r} & \sonuc{car.dis.f1} & \sonuc{car.dis.kort} $\pm$ \sonuc{car.dis.kss} \\
+ & & & (\sonuc{car.dis.alt}--\sonuc{car.dis.ust}) & (\sonuc{car.dis.palt}--\sonuc{car.dis.pust}) & (\sonuc{car.dis.ralt}--\sonuc{car.dis.rust}) & & \\
+\addlinespace
+Root canal & Internal & \sonuc{end.ic.n} & \sonuc{end.ic.ap} & \sonuc{end.ic.p} & \sonuc{end.ic.r} & \sonuc{end.ic.f1} & \sonuc{end.ic.kort} $\pm$ \sonuc{end.ic.kss} \\
+ & & & (\sonuc{end.ic.alt}--\sonuc{end.ic.ust}) & (\sonuc{end.ic.palt}--\sonuc{end.ic.pust}) & (\sonuc{end.ic.ralt}--\sonuc{end.ic.rust}) & & \\
+treatment ($\tau = \sonuc{end.esik}$) & External & \sonuc{end.dis.n} & \sonuc{end.dis.ap} & \sonuc{end.dis.p} & \sonuc{end.dis.r} & \sonuc{end.dis.f1} & \sonuc{end.dis.kort} $\pm$ \sonuc{end.dis.kss} \\
+ & & & (\sonuc{end.dis.alt}--\sonuc{end.dis.ust}) & (\sonuc{end.dis.palt}--\sonuc{end.dis.pust}) & (\sonuc{end.dis.ralt}--\sonuc{end.dis.rust}) & & \\
 \bottomrule
 \end{tabular}
 \end{table}
