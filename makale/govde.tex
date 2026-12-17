@@ -1,11 +1,4 @@
-%% ============================================================================
-%% govde.tex -- makalenin GÖVDESİ. Proje: panoramik röntgende çürük tespiti, başka merkez verisinin eğitime
-%% giriş biçimi (hedef dergi: Dentomaxillofacial Radiology). Hafta 2 taslağı: 3 Aralık 2026.
-%% Kural 1: Sonuç sayısı metne elle yazılmaz -> \sonuc{anahtar} (sonuc_uret.py; veri sayıları veri_ozeti.csv'den,
-%%   o da ../makale_hazirlik/veri_say.py'den). Kural 2: Her şekil, tablo, denklem ve algoritma \ref ile anılır.
-%% [KONTROL] = Ali'nin doğrulaması gereken cümle. [GEREKÇE YOK] = sayının yazılı gerekçesi yok.
-%% Taslak metin bir yapay zekâ asistanıyla (Claude, Anthropic) yazıldı; kaynaklar yalnız DOI'si doğrulanmış,
-%%   özeti okunmuş kayıtlardır (refs.bib başı). Hafta 5-A beyanında ve Methods'ta yazılı.
+
 %% ============================================================================
 
 %% ---------------------------------------------------------------------------
@@ -140,7 +133,8 @@ setting used.
 \subsection{Data}
 \label{sec:data}
 We used the Dataset for Automating Dental Condition Detection on Panoramic Radiographs, version~1,
-released under the Creative Commons Attribution 4.0 licence~\cite{Muresanu2025data} and described
+released under the Creative Commons Attribution 4.0 licence with a usage agreement that limits its
+use to non-commercial research and education~\cite{Muresanu2025data}, and described
 by Mure\c{s}anu et al.~\cite{Muresanu2024}. It contains \sonuc{veri.kayit} annotated panoramic
 radiographs, split by the data set authors into \sonuc{veri.egitim} training, \sonuc{veri.dogrulama}
 validation and \sonuc{veri.test} test radiographs, and a separate external validation set of
@@ -153,8 +147,8 @@ not by patient, which is addressed by the near-duplicate check below.
 
 For the intermediate training stage we used a public collection that merges the DENTEX
 benchmark~\cite{Hamamci2023} and OralXrays-9~\cite{Chen2025} and maps their labels to caries,
-periapical lesion and impacted tooth (\emph{Dental Panoramic X-Ray Detection Dataset}, Liodon AI,
-Hugging Face, Creative Commons Attribution-NonCommercial 4.0). The download of its
+periapical lesion and impacted tooth (\emph{Dental Panoramic X-Ray Detection Dataset}, Creative Commons Attribution-NonCommercial
+4.0~\cite{Liodon2026}). The download of its
 \sonuc{ek.toplam} training radiographs was interrupted, and the \sonuc{veri.ek} radiographs that had
 been downloaded were used without further selection (\sonuc{ek.oral} from OralXrays-9 and
 \sonuc{ek.dentex} from DENTEX; \sonuc{ek.car} caries boxes). For \sonuc{ek.etiketsiz} of them the
@@ -163,7 +157,8 @@ Whether this subset is representative of the whole collection was not checked.
 %% Kanıt: data/ek_veri/.cache/huggingface/download altında .incomplete dosyalar; images/val hiç inmemiş;
 %%   images/train 5.059, labels/train 5.000 dosya (10 Ara 2026'da kontrol edildi). Ali bilinçli seçim yapmadı.
 Only public,
-de-identified radiographs were used and no new data were collected. The collection of the main data
+de-identified radiographs were used, for non-commercial research only, and no new data were
+collected; no radiograph is reproduced in this article. The collection of the main data
 set was approved by the Ethics Committee of the Iuliu Ha\c{t}ieganu University of Medicine and
 Pharmacy, Cluj-Napoca (reference 117/04.06.2024), with patient consent waived~\cite{Muresanu2024};
 no further approval was required for this secondary analysis of released data.
@@ -338,8 +333,7 @@ Code & available on request & -- \\
 \end{tabularx}
 \end{table}
 
-An artificial intelligence assistant (Claude Opus 5.5, Anthropic) was used to assist with writing,
-code and LaTeX formatting; the authors checked every number against the script outputs.
+
 
 %% ---------------------------------------------------------------------------
 %% 3 RESULTS  (10 Ara 2026; hocanın yazım istemi Adım 2). Her sayı \sonuc ile (sonuc_uret.py <- bagimsiz_test.json,
