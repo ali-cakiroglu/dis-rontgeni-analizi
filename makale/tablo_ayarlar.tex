@@ -1,0 +1,28 @@
+\begin{table}[!htbp]
+\caption{Training and evaluation settings.}
+\label{tab:params}
+\centering
+\scriptsize
+\begin{tabularx}{\linewidth}{@{}p{0.30\linewidth}p{0.30\linewidth}X@{}}
+\toprule
+Setting & Value & Reason \\
+\midrule
+Input size & 1024 pixels (long side) & fixed before training, not tuned \\
+Batch size & 4 (YOLO26s), 2 (YOLO26m) & memory of the 6~GB GPU \\
+Epochs & $M_0$: 73 run (limit 100, patience 30, resumed once after an interruption; best at 33); stage 1: 15, patience 6; stage 2: 20, patience 8;\ifablasyonvar{} ablation: 20, patience 8;\fi{} YOLO26m: 40, patience 12 & fixed before training, not tuned \\
+%% 10 Ara 2026 düzeltme: "auto" lr0=0.01 ve momentum 0.937'yi YOK SAYAR (ablasyon günlüğü: AdamW(lr=0.001429, momentum=0.9)).
+%%   14 sınıf için 0.000556 proje belgesinde (proje_panoramik_yolo.md) yazılı; aşama 1/2 ve YOLO26m günlüğü saklanmadı -> [KONTROL].
+Optimiser and learning rate & library ``auto'' setting, which ignores the initial rate and momentum and selected AdamW (momentum 0.9): learning rate 0.000556 (14 classes) and 0.001429 (three classes); final factor 0.01, weight decay 0.0005, warm-up 3 epochs & library rule for fewer than 10\,000 iterations \\
+Augmentation & HSV 0.015/0.7/0.4, translation 0.1, scale 0.5, horizontal flip 0.5, mosaic 1.0 (off in last 10 epochs), no rotation or vertical flip & library default \\
+Mixed precision; training seed & on; 0 & library default \\
+Matching and scoring & $\mathrm{IoU} \ge 0.5$; $s \ge 0.01$; $\mathrm{AP}_{50}$ by Eq.~\eqref{eq:ap} on 101 recall points & common detection convention \\
+Threshold grid & 0.05 to 0.60, step 0.01; chosen: caries \sonuc{car.esik}, root canal treatment \sonuc{end.esik} & grid fixed before testing, not tuned \\
+Near-duplicate limit & $d_\mathrm{H} \le 10$ of 256 bits & fixed before the check, not tuned \\
+Bootstrap & 1000 (intervals), \sonuc{esl.B} (paired); seed 2242; 4 subsets & fixed before testing \\
+Software & Ultralytics 8.4.155 (recorded in every checkpoint); Python 3.14.5, PyTorch 2.14.0, NumPy 2.5.2 (evaluation) & versions used \\
+Hardware & NVIDIA GeForce RTX 3060 Laptop GPU & training and evaluation machine \\
+Run time & stage 1: about 102 min; stage 2: about 19 min\ifablasyonvar{}; ablation: about 35 min\fi{} & from the training logs \\
+Code & available on request & -- \\
+\bottomrule
+\end{tabularx}
+\end{table}

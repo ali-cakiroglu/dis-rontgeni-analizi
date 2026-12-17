@@ -1,0 +1,26 @@
+%% DMFR -- Ek dosya (Supplementary material): DMFR en çok 5 tablo kabul ettiği için notasyon ve
+%%   ayar tabloları buraya taşındı (Supplementary Table S1, S2). Anonimdir (hakemlere gider).
+%%   Denklem numaraları makaleden (dmfr/dmfr_manuscript.aux) xr ile alınır: önce makaleyi derleyiniz.
+\documentclass[12pt]{article}
+\usepackage[a4paper,margin=2.5cm]{geometry}
+\input{ortak_baslik}
+\usepackage{xr}
+\externaldocument{dmfr/dmfr_manuscript}
+\renewcommand{\thetable}{S\arabic{table}}
+\renewcommand{\tablename}{Supplementary Table}
+\pagestyle{plain}
+
+\begin{document}
+\begin{center}
+{\large\bfseries Supplementary material}\\[4pt]
+Training with radiographs from other centres and caries detection on panoramic radiographs from
+unseen clinics
+\end{center}
+
+\noindent Supplementary Table~S1 lists the notation used in the main text and Supplementary
+Table~S2 every training and evaluation setting. Equation numbers refer to the main text.
+
+\input{tablo_notasyon}
+\input{tablo_ayarlar}
+
+\end{document}

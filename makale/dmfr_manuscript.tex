@@ -1,0 +1,48 @@
+%% ============================================================================
+%% DMFR (Dentomaxillofacial Radiology, OUP) -- ANONİM MAKALE (hakemlere giden dosya)
+%% Kılavuz: academic.oup.com/dmfr/pages/general-instructions (17 Ara 2026'da okundu)
+%%   Research Article <= 7000 kelime, <= 50 kaynak, <= 10 şekil, <= 5 tablo; yapılandırılmış özet <= 250
+%%   kelime, kısaltma ve atıf yok (Objectives, Methods, Results, Conclusions, Advances in knowledge);
+%%   3-10 anahtar kelime; çift kör: ad, kurum, teşekkür, fon, çıkar çatışması YALNIZ başlık sayfasında
+%%   (dmfr_title_page.tex); tablolar metnin sonunda; şekiller ayrı dosya (dmfr/fig1.pdf, fig2.pdf),
+%%   başlık + "Alt text" makalede; Vancouver kaynak, MEDLINE dergi kısaltmaları, 6'dan fazla yazarda et al.
+%% Derleme: makale/ klasöründe pdflatex -> bibtex -> pdflatex x2 (çıktı dmfr/).
+%% ============================================================================
+\documentclass[review,12pt]{elsarticle}
+\def\dmfrsurum{}
+\biboptions{numbers,sort&compress}
+\usepackage{lineno}
+\input{ortak_baslik}
+\usepackage[nomarkers,nolists]{endfloat}   %% tablolar ve şekil başlıkları metnin sonunda
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue,bookmarksnumbered=true]{hyperref}
+\makeatletter
+\def\ps@pprintTitle{\let\@oddhead\@empty\let\@evenhead\@empty
+  \def\@oddfoot{\hfill\thepage\hfill}\let\@evenfoot\@oddfoot}
+\makeatother
+
+\begin{document}
+\begin{frontmatter}
+\title{Training with radiographs from other centres and caries detection on panoramic radiographs from unseen clinics}
+
+\begin{abstract}
+\input{dmfr_ozet}
+\end{abstract}
+
+\begin{keyword}
+panoramic radiography \sep dental caries \sep deep learning \sep transfer learning \sep external validation \sep dental education
+\end{keyword}
+\end{frontmatter}
+
+\linenumbers
+
+\input{govde}
+
+\section*{Data availability}
+The radiographs are available from their original sources~\cite{Muresanu2025data,Liodon2026,Hamamci2023,Chen2025}
+under the usage terms of those sources; they are not redistributed by the authors.
+The code and the result files are available from the corresponding author on reasonable request.
+
+\bibliographystyle{vancouver}
+\bibliography{refs}
+
+\end{document}

@@ -1,0 +1,25 @@
+\begin{table}[!htbp]
+\caption{Notation.}
+\label{tab:notation}
+\centering
+\footnotesize
+\begin{tabularx}{\linewidth}{@{}lXl@{}}
+\toprule
+Symbol & Meaning & Unit \\
+\midrule
+$\mathcal{D}_\mathrm{tr}, \mathcal{D}_\mathrm{val}, \mathcal{D}_\mathrm{te}, \mathcal{D}_\mathrm{ext}$ & Training, validation, internal test and external sets & radiographs \\
+$\mathcal{D}_\mathrm{pre}$ & Radiographs from other public sources (intermediate stage) & radiographs \\
+$M_0, M_1, M_2$ & Baseline, mixed-stage and two-stage caries detectors & -- \\
+\ifablasyonvar $M_\mathrm{A}$ & Detector fine-tuned from $M_0$ on $\mathcal{D}_\mathrm{tr}$ without the intermediate stage (ablation) & -- \\ \fi
+$s$ & Confidence score of a detected box & 0--1 \\
+$\mathrm{IoU}$ & Intersection over union of a detected and a reference box & 0--1 \\
+$\tau$ & Confidence threshold for reporting a box & 0--1 \\
+$P(\tau), R(\tau), F_1(\tau)$ & Precision, recall and their harmonic mean at threshold $\tau$ & 0--1 \\
+$\mathrm{AP}_{50}$ & Average precision at $\mathrm{IoU} \ge 0.5$, Eq.~\eqref{eq:ap} & 0--1 \\
+$h(I)$ & 256-bit difference hash of radiograph $I$ & bits \\
+$d_\mathrm{H}$ & Hamming distance between two hashes, Eq.~\eqref{eq:ham} & bits \\
+$\Delta, \Delta^{*}_{b}$ & Difference in $\mathrm{AP}_{50}$ between two detectors; its value in bootstrap sample $b$ & -- \\
+$B$ & Number of bootstrap samples & -- \\
+\bottomrule
+\end{tabularx}
+\end{table}

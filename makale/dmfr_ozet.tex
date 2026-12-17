@@ -1,0 +1,29 @@
+%% DMFR yapılandırılmış özet (<= 250 kelime, kısaltma ve atıf yok): makale (dmfr_manuscript.tex) ve
+%%   başlık sayfası (dmfr_title_page.tex) aynı metni kullanır. Sayılar \sonuc ile.
+\noindent\textbf{Objectives:} To test whether public panoramic radiographs from other centres improve
+caries detection in unseen clinics, and whether the training stage at which they are used matters.
+
+\noindent\textbf{Methods:} A public data set of \sonuc{veri.kayit} labelled panoramic radiographs with
+an external set of \sonuc{veri.dis} radiographs from other clinics was used. From a baseline detector
+for \sonuc{veri.sinif} dental conditions, a caries detector was trained on the training split plus
+\sonuc{veri.ek} radiographs from other centres and then fine-tuned on the training split alone; an
+ablation detector received only the fine-tuning. Thresholds were fixed on the validation split,
+near-duplicates were checked, and detectors were compared by paired bootstrap on the same
+radiographs.
+
+\noindent\textbf{Results:} No test radiograph duplicated a training radiograph. On the external set,
+average precision for caries was \sonuc{esl.dis.baseline} for the baseline, \sonuc{esl.dis.karisik}
+after mixed training, \sonuc{esl.dis.yontem} after both stages (95\% confidence interval
+\sonuc{car.dis.alt}--\sonuc{car.dis.ust}) and \sonuc{esl.dis.ablasyon} for the ablation detector. The
+ablation detector exceeded the baseline by \sonuc{esl.dis.ab.fark} (\sonuc{esl.dis.ab.alt} to
+\sonuc{esl.dis.ab.ust}; $p$~\sonuc{esl.dis.ab.p}), whereas the two-stage and ablation detectors did
+not differ clearly (\sonuc{esl.dis.ya.fark}; \sonuc{esl.dis.ya.alt} to \sonuc{esl.dis.ya.ust};
+$p$~\sonuc{esl.dis.ya.p}). On the internal test split no fine-tuned detector differed clearly from
+the baseline.
+
+\noindent\textbf{Conclusions:} The external gain came with fine-tuning on the original data, not with
+the radiographs from other centres, which lowered caries detection when kept in the final training
+set.
+
+\noindent\textbf{Advances in knowledge:} Public radiographs from other centres did not improve caries
+detection in unseen clinics; an ablation separated their effect from that of fine-tuning.

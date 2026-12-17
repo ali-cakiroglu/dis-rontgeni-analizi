@@ -1,0 +1,27 @@
+%% DMFR için Şekil 1'in ayrı dosyası (govde.tex'teki TikZ çiziminden üretilir) -> dmfr/fig1.pdf
+\documentclass[border=4pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath}
+\usepackage{tikz}
+\usetikzlibrary{positioning}
+\begin{document}
+\begin{tikzpicture}[font=\footnotesize, node distance=4mm and 3mm,
+  kutu/.style={draw, rounded corners=1pt, minimum height=9mm, text width=4.2cm, align=center, inner sep=2pt},
+  veri/.style={kutu, fill=black!6}]
+  \node[veri] (tr) {$\mathcal{D}_\mathrm{tr}$: training split\\ (caries, periapical lesion, impacted tooth)};
+  \node[veri, right=of tr] (pre) {$\mathcal{D}_\mathrm{pre}$: other public sources\\ (same three classes)};
+  \node[veri, left=of tr] (m14) {14-class YOLO26s ($M_0$)\\ trained on $\mathcal{D}_\mathrm{tr}$};
+  \node[kutu, below=of tr] (s1) {Stage 1: train on $\mathcal{D}_\mathrm{tr} \cup \mathcal{D}_\mathrm{pre}$\\ 15 epochs $\rightarrow M_1$};
+  \node[kutu, below=of s1] (s2) {Stage 2: fine-tune on $\mathcal{D}_\mathrm{tr}$ only\\ 20 epochs $\rightarrow M_2$};
+  \node[kutu, below=of s2] (tau) {Threshold $\tau$ chosen on $\mathcal{D}_\mathrm{val}$ (maximum $F_1$)};
+  \node[kutu, below=of tau] (ev) {$\mathcal{D}_\mathrm{te}$ and $\mathcal{D}_\mathrm{ext}$: $\mathrm{AP}_{50}$, $P$, $R$, $F_1$;\\ bootstrap intervals; paired comparisons of $M_0$, $M_1$, $M_2$, $M_\mathrm{A}$};
+  \node[kutu, right=of ev] (leak) {Near-duplicate check: $h(I)$, $d_\mathrm{H} \le 10$ against $\mathcal{D}_\mathrm{tr}$, $\mathcal{D}_\mathrm{val}$, $\mathcal{D}_\mathrm{pre}$};
+  \draw[-latex] (tr) -- (s1);
+  \draw[-latex] (pre) |- (s1);
+  \draw[-latex] (m14) |- node[pos=0.25, left, align=right] {initial\\ weights} (s1);
+  \draw[-latex] (s1) -- (s2);
+  \draw[-latex] (s2) -- (tau);
+  \draw[-latex] (tau) -- (ev);
+  \draw[-latex] (leak) -- (ev);
+\end{tikzpicture}
+\end{document}

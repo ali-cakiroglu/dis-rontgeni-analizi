@@ -1,3 +1,9 @@
+%% DMFR sürümü (dmfr_manuscript.tex \dmfrsurum tanımlar): notasyon ve ayar tabloları Ek Tablo S1/S2 olur
+%%   (DMFR en çok 5 tablo); şekillerin altına "Alt text" eklenir.
+\providecommand{\tabnot}{\ifdefined\dmfrsurum Supplementary Table~S1\else Table~\ref{tab:notation}\fi}
+\providecommand{\tabpar}{\ifdefined\dmfrsurum Supplementary Table~S2\else Table~\ref{tab:params}\fi}
+\providecommand{\alttext}[1]{\ifdefined\dmfrsurum\par\smallskip{\footnotesize\raggedright Alt text: #1\par}\fi}
+
 
 %% ============================================================================
 
@@ -47,7 +53,7 @@ the final training set or when they are used only in an intermediate stage that 
 fine-tuning on the original training data. Table~\ref{tab:related} summarises the closest
 studies and what each leaves open for this question.
 
-\begin{genistablo}
+\begin{table}[!htbp]
 \caption{Closest related work and the question left open here.}
 \label{tab:related}
 \centering
@@ -66,7 +72,7 @@ Hegde et al.~\cite{Hegde2025} & Bitewing radiographs read by 52 dental students;
 \textbf{This work} & Data of~\cite{Muresanu2024}: internal test and external set from other clinics; caries & Other-centre radiographs~\cite{Hamamci2023,Chen2025} in an intermediate stage, then fine-tuning on the original data & Leakage-checked, paired comparison with a single-model baseline\ifablasyonvar{} and with an ablation without the intermediate stage\fi \\
 \bottomrule
 \end{tabularx}
-\end{genistablo}
+\end{table}
 
 The closest published work is that of Mure\c{s}anu et al.~\cite{Muresanu2024}: we take their data
 set, its training, validation and test splits and its external validation set from other clinics
@@ -101,8 +107,8 @@ their limitations, and Section~\ref{sec:conclusion} concludes.
 %% HAFTA 3 ADIM 1: akış diyagramı (Şekil 1) iskeletteki TikZ örneğinden uyarlandı (hocanın Adım 1 istemi:
 %% tikzpicture + caption + label zorunlu). Kutular yalnız kodda bulunan adımlar: curuk_veri.py, train.py
 %% (runs/curuk, runs/curuk2), bagimsiz_test.py, eslesmis_test.py.
-Figure~\ref{fig:pipeline} shows the processing chain, Table~\ref{tab:notation} lists the notation,
-Algorithm~\ref{alg:egitim} gives the training and evaluation steps and Table~\ref{tab:params} every
+Figure~\ref{fig:pipeline} shows the processing chain, \tabnot{} lists the notation,
+Algorithm~\ref{alg:egitim} gives the training and evaluation steps and \tabpar{} every
 setting used.
 
 \begin{figure}[!htbp]
@@ -128,6 +134,11 @@ setting used.
 \end{tikzpicture}
 \caption{Processing chain of the caries detectors.}
 \label{fig:pipeline}
+\alttext{Flow chart. Three shaded boxes at the top (the 14-class baseline detector, the training split
+and radiographs from other public sources) feed stage 1, mixed training for 15 epochs. Below it
+follow stage 2, fine-tuning on the training split for 20 epochs, threshold selection on the
+validation split and evaluation on the internal and external test sets with bootstrap intervals and
+paired comparisons. A box on the right adds the near-duplicate check to the evaluation.}
 \end{figure}
 
 \subsection{Data}
@@ -171,40 +182,16 @@ conditions were dropped, and all training, validation and test radiographs were 
 those without any of the three findings. Radiographs were not
 cropped, filtered or enhanced: the training library resizes each radiograph so that its long side
 is 1024 pixels, pads it to a square and scales pixel values to 0--1, both in training and in
-testing. During training only, the augmentations of Table~\ref{tab:params} were applied. No
+testing. During training only, the augmentations of \tabpar{} were applied. No
 hand-crafted features were used: the convolutional backbone of the detector learns the image
 features, and the detection head outputs boxes with class scores $s$.
 
-\begin{table}[!htbp]
-\caption{Notation.}
-\label{tab:notation}
-\centering
-\footnotesize
-\begin{tabularx}{\linewidth}{@{}lXl@{}}
-\toprule
-Symbol & Meaning & Unit \\
-\midrule
-$\mathcal{D}_\mathrm{tr}, \mathcal{D}_\mathrm{val}, \mathcal{D}_\mathrm{te}, \mathcal{D}_\mathrm{ext}$ & Training, validation, internal test and external sets & radiographs \\
-$\mathcal{D}_\mathrm{pre}$ & Radiographs from other public sources (intermediate stage) & radiographs \\
-$M_0, M_1, M_2$ & Baseline, mixed-stage and two-stage caries detectors & -- \\
-\ifablasyonvar $M_\mathrm{A}$ & Detector fine-tuned from $M_0$ on $\mathcal{D}_\mathrm{tr}$ without the intermediate stage (ablation) & -- \\ \fi
-$s$ & Confidence score of a detected box & 0--1 \\
-$\mathrm{IoU}$ & Intersection over union of a detected and a reference box & 0--1 \\
-$\tau$ & Confidence threshold for reporting a box & 0--1 \\
-$P(\tau), R(\tau), F_1(\tau)$ & Precision, recall and their harmonic mean at threshold $\tau$ & 0--1 \\
-$\mathrm{AP}_{50}$ & Average precision at $\mathrm{IoU} \ge 0.5$, Eq.~\eqref{eq:ap} & 0--1 \\
-$h(I)$ & 256-bit difference hash of radiograph $I$ & bits \\
-$d_\mathrm{H}$ & Hamming distance between two hashes, Eq.~\eqref{eq:ham} & bits \\
-$\Delta, \Delta^{*}_{b}$ & Difference in $\mathrm{AP}_{50}$ between two detectors; its value in bootstrap sample $b$ & -- \\
-$B$ & Number of bootstrap samples & -- \\
-\bottomrule
-\end{tabularx}
-\end{table}
+\ifdefined\dmfrsurum\else\input{tablo_notasyon}\fi
 
 \subsection{Detectors and training}
 \label{sec:method}
 All detectors are one-stage YOLO26 detectors~\cite{Redmon2016} trained with the Ultralytics
-library (Table~\ref{tab:params}).
+library (\tabpar{}).
 
 \emph{Baseline ($M_0$).} A YOLO26s detector initialised from the library's pre-trained weights
 was trained on $\mathcal{D}_\mathrm{tr}$ for all \sonuc{veri.sinif} conditions; the checkpoint with
@@ -304,34 +291,7 @@ $\min\{1,\, 2 \min[\Pr(\Delta^{*} \le 0), \Pr(\Delta^{*} \ge 0)]\}$ over the $B$
 also split with a fixed seed into four random subsets to report the mean and standard deviation of
 $\mathrm{AP}_{50}$. All values are produced by the analysis scripts from two result files.
 
-\begin{table}[!htbp]
-\caption{Training and evaluation settings.}
-\label{tab:params}
-\centering
-\scriptsize
-\begin{tabularx}{\linewidth}{@{}p{0.30\linewidth}p{0.30\linewidth}X@{}}
-\toprule
-Setting & Value & Reason \\
-\midrule
-Input size & 1024 pixels (long side) & fixed before training, not tuned \\
-Batch size & 4 (YOLO26s), 2 (YOLO26m) & memory of the 6~GB GPU \\
-Epochs & $M_0$: 73 run (limit 100, patience 30, resumed once after an interruption; best at 33); stage 1: 15, patience 6; stage 2: 20, patience 8;\ifablasyonvar{} ablation: 20, patience 8;\fi{} YOLO26m: 40, patience 12 & fixed before training, not tuned \\
-%% 10 Ara 2026 düzeltme: "auto" lr0=0.01 ve momentum 0.937'yi YOK SAYAR (ablasyon günlüğü: AdamW(lr=0.001429, momentum=0.9)).
-%%   14 sınıf için 0.000556 proje belgesinde (proje_panoramik_yolo.md) yazılı; aşama 1/2 ve YOLO26m günlüğü saklanmadı -> [KONTROL].
-Optimiser and learning rate & library ``auto'' setting, which ignores the initial rate and momentum and selected AdamW (momentum 0.9): learning rate 0.000556 (14 classes) and 0.001429 (three classes); final factor 0.01, weight decay 0.0005, warm-up 3 epochs & library rule for fewer than 10\,000 iterations \\
-Augmentation & HSV 0.015/0.7/0.4, translation 0.1, scale 0.5, horizontal flip 0.5, mosaic 1.0 (off in last 10 epochs), no rotation or vertical flip & library default \\
-Mixed precision; training seed & on; 0 & library default \\
-Matching and scoring & $\mathrm{IoU} \ge 0.5$; $s \ge 0.01$; $\mathrm{AP}_{50}$ by Eq.~\eqref{eq:ap} on 101 recall points & common detection convention \\
-Threshold grid & 0.05 to 0.60, step 0.01; chosen: caries \sonuc{car.esik}, root canal treatment \sonuc{end.esik} & grid fixed before testing, not tuned \\
-Near-duplicate limit & $d_\mathrm{H} \le 10$ of 256 bits & fixed before the check, not tuned \\
-Bootstrap & 1000 (intervals), \sonuc{esl.B} (paired); seed 2242; 4 subsets & fixed before testing \\
-Software & Ultralytics 8.4.155 (recorded in every checkpoint); Python 3.14.5, PyTorch 2.14.0, NumPy 2.5.2 (evaluation) & versions used \\
-Hardware & NVIDIA GeForce RTX 3060 Laptop GPU & training and evaluation machine \\
-Run time & stage 1: about 102 min; stage 2: about 19 min\ifablasyonvar{}; ablation: about 35 min\fi{} & from the training logs \\
-Code & available on request & -- \\
-\bottomrule
-\end{tabularx}
-\end{table}
+\ifdefined\dmfrsurum\else\input{tablo_ayarlar}\fi
 
 
 
@@ -465,6 +425,10 @@ $M_\mathrm{A} - M_0$ & \sonuc{esl.ic.ab.fark} & \sonuc{esl.ic.ab.alt}, \sonuc{es
 \includegraphics[width=\linewidth]{Figure_2.pdf}
 \caption{Caries $\mathrm{AP}_{50}$ of the detectors (a) and paired differences with 95\% confidence intervals (b).}
 \label{fig:paired}
+\alttext{Two panels. Panel a plots caries average precision of the baseline, mixed-stage, two-stage
+and ablation detectors, with circles for the internal test split and squares for the external set.
+Panel b is a forest plot of the paired differences between detectors, each with its 95\% confidence
+interval and a vertical line at zero.}
 \end{figure}
 
 \subsection{Comparison with the published detector on the same data}
@@ -575,7 +539,7 @@ additional epochs. Only \sonuc{veri.ek} of the
 \sonuc{ek.toplam} training radiographs of the other-source collection were downloaded, and whether
 this subset is representative was not checked. The choice of the epochs, the input size and the
 near-duplicate limit has no written justification beyond common practice
-(Table~\ref{tab:params}). Finally, no student used the tool in this study, so its educational
+(\tabpar{}). Finally, no student used the tool in this study, so its educational
 benefit remains untested.
 
 %% ---------------------------------------------------------------------------
