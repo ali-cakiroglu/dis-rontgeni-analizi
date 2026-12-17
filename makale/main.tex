@@ -32,7 +32,12 @@
 %% Tıklanabilir bağlantılar: atıf, tablo, şekil, bölüm, denklem, algoritma numaraları ve URL'ler (en son yüklenir).
 \usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue,bookmarksnumbered=true]{hyperref}
 
-\journal{Dentomaxillofacial Radiology}   %% HAFTA 1-A: hedef dergi (yedek: Diagnostics, MDPI). Kart: DERGI_KARTI.md
+%% Dergi belli olunca: \journal{Dergi Adı} yazılır. Şimdilik ilk sayfanın altındaki
+%% "Preprint submitted to ..." satırı kaldırıldı, yalnız sayfa numarası kalır.
+\makeatletter
+\def\ps@pprintTitle{\let\@oddhead\@empty\let\@evenhead\@empty
+  \def\@oddfoot{\hfill\thepage\hfill}\let\@evenfoot\@oddfoot}
+\makeatother
 %% DMFR kılavuzu (25.11.2026): Research Article en çok 7000 kelime, 50 kaynak, 10 şekil, 5 tablo;
 %%   özet en çok 250 kelime, kısaltma ve atıf yok, alt başlıklar: Objectives, Methods, Results, Conclusions,
 %%   Advances in knowledge; 3-10 anahtar kelime; highlights yok; Vancouver kaynak; UK yazımı;
